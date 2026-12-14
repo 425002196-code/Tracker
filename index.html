@@ -634,8 +634,8 @@
             <h1 style="font-size: 19px; font-weight: 800; letter-spacing: -0.02em;">PaddlersAttendance<span style="color: var(--teal-400);">Tracker</span></h1>
             <p style="font-size: 12px; color: #cbd5e1; margin-top: 4px;">Sign in to get your 5-digit Unique Paddler ID &amp; manage crew sheets</p>
             <div style="margin-top: 10px;">
-              <button type="button" onclick="openCloudModal()" id="auth-cloud-pill" class="pill-badge" style="background: rgba(255,255,255,0.1); color: #fde68a; border: 1px solid rgba(253,230,138,0.35);">
-                🟡 Local Mode • Configure Cloud Sync
+              <button type="button" onclick="openCloudModal()" id="auth-cloud-pill" class="pill-badge" style="background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.4);">
+                🟢 Live Cloud Sync
               </button>
             </div>
           </div>
@@ -814,8 +814,8 @@
       </div>
 
       <div class="flex items-center flex-wrap" style="gap: 8px;">
-        <button type="button" onclick="openCloudModal()" id="lobby-cloud-pill" class="pill-badge" style="background: rgba(255,255,255,0.1); color: #fde68a; border: 1px solid rgba(253,230,138,0.35);">
-          🟡 Local Mode
+        <button type="button" onclick="openCloudModal()" id="lobby-cloud-pill" class="pill-badge" style="background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.4);">
+          🟢 Live Cloud Sync
         </button>
         <button type="button" onclick="openKioskPortal('lobby')" class="btn" style="background: rgba(20, 184, 166, 0.2); color: var(--teal-400); border: 1px solid rgba(45, 212, 191, 0.4);">
           ⏱️ Self Check-In Terminal
@@ -909,8 +909,8 @@
             <button type="button" onclick="copyMyUniqueId()" id="header-my-unique-id" class="pill-badge font-mono" style="background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4);">
               My ID: #00000
             </button>
-            <button type="button" onclick="openCloudModal()" id="ws-cloud-pill" class="pill-badge" style="background: rgba(255,255,255,0.1); color: #fde68a; border: 1px solid rgba(253,230,138,0.35);">
-              🟡 Local Mode
+            <button type="button" onclick="openCloudModal()" id="ws-cloud-pill" class="pill-badge" style="background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.4);">
+              🟢 Live Cloud Sync
             </button>
             <span id="sheet-lock-badge" class="pill-badge hidden" style="background: rgba(245, 158, 11, 0.22); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4);">🔒 Locked</span>
           </div>
@@ -1036,15 +1036,13 @@
         <button type="button" onclick="closeModal('cloud-modal')" style="color: var(--slate-400); font-size: 20px;">&times;</button>
       </div>
       <div class="modal-body">
-        <div id="cloud-status-banner" style="padding: 10px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; background: var(--amber-50); border: 1px solid var(--amber-200); color: var(--amber-800);">
-          🟡 Currently in <strong>Local Browser Mode</strong>. Connect a free Firebase Realtime Database URL below so every phone sees updates live.
+        <div id="cloud-status-banner" style="padding: 10px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; background: var(--emerald-50); border: 1px solid #6ee7b7; color: #065f46;">
+          🟢 <strong>Connected to Live Cloud Sync:</strong> <span class="font-mono">https://paddlers-tracker-default-rtdb.firebaseio.com</span>
         </div>
 
         <div style="font-size: 12px; color: var(--slate-600); line-height: 1.5; background: var(--slate-50); padding: 12px; border-radius: 12px; border: 1px solid var(--slate-200);">
-          <strong>How to get your free URL in 60 seconds:</strong><br/>
-          1. Go to <strong>console.firebase.google.com</strong> → Create a project.<br/>
-          2. Open <strong>Build → Realtime Database → Create Database</strong> (Start in <em>Test Mode</em>).<br/>
-          3. Copy the database URL (e.g., <code class="font-mono">https://my-team-default-rtdb.firebaseio.com</code>) and paste it below.
+          <strong>Automatic Team Sync Active:</strong><br/>
+          Your Firebase Realtime Database URL is built into the app so every teammate connects automatically without manual configuration.
         </div>
 
         <div>
@@ -1410,7 +1408,7 @@
       var activeTeamId = null;
       var activeSheetId = null;
       var kioskReturnTarget = 'auth';
-      var cloudDbUrl = '';
+      var cloudDbUrl = 'https://paddlers-tracker-default-rtdb.firebaseio.com';
       var cloudPollTimer = null;
 
       var memoryStore = { users: {}, teams: [], sessionUid: null };
@@ -1450,6 +1448,7 @@
         } catch (err) {}
         updateCloudBadges();
         if (cloudDbUrl) {
+          pushCloudState();
           startCloudPolling();
         }
       }
