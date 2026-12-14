@@ -1,0 +1,3401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PaddlersAttendanceTracker — Team &amp; Crew Attendance Platform</title>
+  <!-- PWA Home Screen & Mobile App Support -->
+  <meta name="theme-color" content="#0b172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PaddlersTracker" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    /* ===================================================================== */
+    /* 100% SELF-CONTAINED MODERN DESIGN SYSTEM (ZERO EXTERNAL DEPENDENCIES) */
+    /* ===================================================================== */
+    :root {
+      --navy-950: #060d19;
+      --navy-900: #0b172a;
+      --navy-850: #11223d;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --teal-600: #0d9488;
+      --teal-500: #14b8a6;
+      --teal-400: #2dd4bf;
+      --teal-100: #ccfbf1;
+      --teal-50: #f0fdfa;
+      --sky-600: #0284c7;
+      --sky-500: #0ea5e9;
+      --sky-100: #e0f2fe;
+      --sky-50: #f0f9ff;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+      --amber-800: #92400e;
+      --amber-500: #f59e0b;
+      --amber-200: #fde68a;
+      --amber-100: #fef3c7;
+      --amber-50: #fffbeb;
+      --rose-700: #be123c;
+      --rose-600: #e11d48;
+      --rose-100: #ffe4e6;
+      --rose-50: #fff1f2;
+      --purple-700: #7e22ce;
+      --purple-50: #faf5ff;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --radius-2xl: 20px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.1);
+      --shadow-xl: 0 20px 35px -10px rgba(6, 13, 25, 0.35);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--slate-800);
+      background-color: var(--slate-100);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .justify-end { justify-content: flex-end; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .min-w-0 { min-width: 0; }
+    .w-full { width: 100%; }
+    .text-center { text-align: center; }
+    .text-left { text-align: left; }
+    .text-right { text-align: right; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Form Controls & Buttons */
+    .input-field, .select-field {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--slate-300);
+      background: #ffffff;
+      color: var(--slate-900);
+      font-size: 13px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input-field:focus, .select-field:focus {
+      outline: none;
+      border-color: var(--teal-500);
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.18);
+    }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate-700);
+      margin-bottom: 5px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-lg);
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-teal {
+      background: var(--teal-500);
+      color: var(--navy-950);
+      box-shadow: 0 2px 8px rgba(20, 184, 166, 0.28);
+    }
+    .btn-teal:hover { background: var(--teal-400); }
+    .btn-navy {
+      background: var(--navy-900);
+      color: #ffffff;
+    }
+    .btn-navy:hover { background: var(--slate-800); }
+    .btn-sky {
+      background: var(--sky-600);
+      color: #ffffff;
+    }
+    .btn-sky:hover { background: var(--sky-500); }
+    .btn-soft-sky {
+      background: var(--sky-50);
+      color: #075985;
+      border: 1px solid #bae6fd;
+    }
+    .btn-soft-sky:hover { background: var(--sky-100); }
+    .btn-soft-teal {
+      background: var(--teal-50);
+      color: #115e59;
+      border: 1px solid #99f6e4;
+    }
+    .btn-soft-teal:hover { background: var(--teal-100); }
+    .btn-soft-amber {
+      background: var(--amber-50);
+      color: var(--amber-800);
+      border: 1px solid var(--amber-200);
+    }
+    .btn-soft-amber:hover { background: var(--amber-100); }
+    .btn-ghost {
+      background: var(--slate-50);
+      color: var(--slate-700);
+      border: 1px solid var(--slate-200);
+    }
+    .btn-ghost:hover { background: var(--slate-100); }
+
+    /* Brand Logo Box */
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--teal-400), var(--sky-600));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--navy-950);
+      flex-shrink: 0;
+    }
+
+    /* Fullscreen Overlays (Auth, Kiosk, Lobby) */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      overflow-y: auto;
+    }
+    .dark-bg {
+      background: radial-gradient(circle at top right, #112645, var(--navy-950) 65%);
+    }
+
+    /* Auth View */
+    .auth-wrapper {
+      min-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .auth-container {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .kiosk-banner {
+      background: linear-gradient(90deg, rgba(20, 184, 166, 0.18), rgba(14, 165, 233, 0.18));
+      border: 1px solid rgba(45, 212, 191, 0.4);
+      border-radius: var(--radius-xl);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #ffffff;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: var(--radius-2xl);
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-xl);
+      overflow: hidden;
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--slate-50);
+      border-bottom: 1px solid var(--slate-200);
+    }
+    .auth-tab {
+      padding: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate-500);
+      border-bottom: 2px solid transparent;
+    }
+    .auth-tab.active {
+      background: #ffffff;
+      color: var(--teal-600);
+      border-bottom-color: var(--teal-500);
+    }
+
+    /* Alert Boxes */
+    .alert-error {
+      background: var(--rose-50);
+      border: 1px solid #fecdd3;
+      color: var(--rose-700);
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-lg);
+      font-weight: 600;
+    }
+    .alert-success {
+      background: var(--emerald-50);
+      border: 1px solid #6ee7b7;
+      color: #064e3b;
+      font-size: 12px;
+      padding: 14px;
+      border-radius: var(--radius-xl);
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      background: var(--navy-900);
+      color: #ffffff;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--slate-800);
+      flex-shrink: 0;
+    }
+    .pill-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Lobby Layout */
+    .lobby-container {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .team-card {
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+    }
+    .team-card:hover {
+      border-color: var(--teal-500);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
+    }
+
+    /* Spreadsheet Workspace Toolbar & Formula Bar */
+    .toolbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--slate-200);
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .formula-bar {
+      background: var(--slate-50);
+      border-bottom: 1px solid var(--slate-200);
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    /* Spreadsheet Scrollable Grid */
+    .sheet-viewport {
+      flex: 1 1 0%;
+      overflow: auto;
+      background: #ffffff;
+      position: relative;
+    }
+    .sheet-viewport::-webkit-scrollbar { width: 10px; height: 10px; }
+    .sheet-viewport::-webkit-scrollbar-track { background: var(--slate-100); }
+    .sheet-viewport::-webkit-scrollbar-thumb {
+      background: var(--slate-300);
+      border-radius: 999px;
+      border: 2px solid var(--slate-100);
+    }
+
+    table.gsheet {
+      border-collapse: collapse;
+      width: max-content;
+      min-width: 100%;
+      font-size: 12px;
+    }
+    table.gsheet th, table.gsheet td {
+      border-right: 1px solid var(--slate-200);
+      border-bottom: 1px solid var(--slate-200);
+    }
+    .sticky-col-0 { position: sticky; left: 0; z-index: 20; }
+    .sticky-col-1 { position: sticky; left: 42px; z-index: 20; }
+    .sticky-col-2 { position: sticky; left: 222px; z-index: 20; }
+    .sticky-col-3 { position: sticky; left: 316px; z-index: 20; }
+    .sticky-header { position: sticky; top: 0; z-index: 25; }
+    .sticky-corner { position: sticky; top: 0; z-index: 35; }
+
+    .cell-active {
+      outline: 2px solid var(--sky-600);
+      outline-offset: -2px;
+      background-color: var(--sky-50) !important;
+    }
+
+    /* Attendance Status Badges inside Cells */
+    .badge-present {
+      background: var(--emerald-100);
+      color: var(--emerald-700);
+      border: 1px solid #6ee7b7;
+      border-radius: 8px;
+      padding: 4px 4px;
+      font-weight: 700;
+      font-size: 10px;
+      line-height: 1.25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .badge-late {
+      background: var(--amber-100);
+      color: var(--amber-800);
+      border: 1px solid #fbbf24;
+      border-radius: 8px;
+      padding: 4px 4px;
+      font-weight: 700;
+      font-size: 10px;
+      line-height: 1.25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .badge-maybe {
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1px solid #fde047;
+      border-radius: 8px;
+      padding: 5px 4px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .badge-absent {
+      background: var(--rose-100);
+      color: var(--rose-700);
+      border: 1px solid #fda4af;
+      border-radius: 8px;
+      padding: 5px 4px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    /* Bottom Sheet Tabs Footer */
+    .sheet-footer {
+      background: var(--slate-100);
+      border-top: 1px solid var(--slate-300);
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .sheet-tab {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(203, 213, 225, 0.55);
+      color: var(--slate-600);
+      border: 1px solid transparent;
+      flex-shrink: 0;
+    }
+    .sheet-tab.active {
+      background: #ffffff;
+      color: #115e59;
+      border-color: var(--teal-500);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius-2xl);
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-xl);
+      width: 100%;
+      max-width: 480px;
+      overflow: hidden;
+      margin: auto;
+    }
+    .modal-box.wide {
+      max-width: 780px;
+    }
+    .modal-header {
+      background: var(--navy-900);
+      color: #ffffff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Weekday Toggle Chips */
+    .day-chip-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .day-chip input { display: none; }
+    .day-chip span {
+      display: block;
+      text-align: center;
+      padding: 8px 0;
+      border-radius: 10px;
+      border: 1px solid var(--slate-200);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate-600);
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .day-chip input:checked + span {
+      background: var(--teal-500);
+      color: var(--navy-950);
+      border-color: var(--teal-500);
+    }
+
+    /* Dragon Boat Lineup Planner Hull */
+    .boat-hull {
+      background: linear-gradient(180deg, #0f294a 0%, #0b172a 100%);
+      border: 2px solid #1e3a5f;
+      border-radius: 48px 48px 36px 36px;
+      padding: 16px;
+      color: #ffffff;
+    }
+    .seat-row {
+      display: grid;
+      grid-template-columns: 1fr 34px 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .seat-select {
+      width: 100%;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* Toast Notification */
+    .toast-popup {
+      position: fixed;
+      bottom: 48px;
+      right: 18px;
+      background: var(--navy-900);
+      color: #ffffff;
+      border: 1px solid var(--slate-700);
+      border-radius: var(--radius-lg);
+      padding: 11px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: var(--shadow-xl);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 80;
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    .toast-hidden {
+      opacity: 0;
+      transform: translateY(18px);
+      pointer-events: none;
+    }
+
+    @media (max-width: 640px) {
+      .hide-mobile { display: none !important; }
+      .topbar { padding: 8px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: LOGIN / CREATE ACCOUNT & TERMINAL LAUNCHER                    -->
+  <!-- ===================================================================== -->
+  <div id="auth-view" class="overlay-screen dark-bg">
+    <div class="auth-wrapper">
+      <div class="auth-container">
+        <!-- Independent Self Check-In Terminal Banner -->
+        <div class="kiosk-banner">
+          <div>
+            <div style="font-size: 12px; font-weight: 800; color: var(--teal-400);">⏱️ Paddler Self Check-In Terminal</div>
+            <p style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">Have your Unique Paddler ID &amp; Team Code? Log your arrival time directly onto the sheet.</p>
+          </div>
+          <button type="button" onclick="openKioskPortal('auth')" class="btn btn-teal shrink-0">Open Terminal →</button>
+        </div>
+
+        <!-- Auth Card -->
+        <div class="card">
+          <div style="background: var(--navy-900); color: #ffffff; padding: 22px 20px; text-align: center;">
+            <div class="brand-icon" style="margin: 0 auto 10px auto; width: 46px; height: 46px;">
+              <svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 7L12 15"/>
+                <path d="M2.5 5.5l2.5 2.5-1.8 1.8-2.5-2.5z" fill="currentColor"/>
+                <path d="M28 7L20 15"/>
+                <path d="M29.5 5.5l-2.5 2.5 1.8 1.8 2.5-2.5z" fill="currentColor"/>
+                <path d="M4 18h24l-3.2 4.5H7.2L4 18z" fill="currentColor" fill-opacity="0.22"/>
+                <path d="M2.5 17c1.5 1 2.5 1 4 1h19c1.5 0 2.5 0 4-1"/>
+                <path d="M3 26c2.5 0 2.5-1.3 5-1.3s2.5 1.3 5 1.3 2.5-1.3 5-1.3 2.5 1.3 5 1.3 2.5-1.3 6-1.3"/>
+              </svg>
+            </div>
+            <h1 style="font-size: 19px; font-weight: 800; letter-spacing: -0.02em;">PaddlersAttendance<span style="color: var(--teal-400);">Tracker</span></h1>
+            <p style="font-size: 12px; color: #cbd5e1; margin-top: 4px;">Sign in to get your 5-digit Unique Paddler ID &amp; manage crew sheets</p>
+            <div style="margin-top: 10px;">
+              <button type="button" onclick="openCloudModal()" id="auth-cloud-pill" class="pill-badge" style="background: rgba(255,255,255,0.1); color: #fde68a; border: 1px solid rgba(253,230,138,0.35);">
+                🟡 Local Mode • Configure Cloud Sync
+              </button>
+            </div>
+          </div>
+
+          <div class="auth-tabs">
+            <button id="tab-login" type="button" onclick="switchAuthTab('login')" class="auth-tab active">Log In</button>
+            <button id="tab-signup" type="button" onclick="switchAuthTab('signup')" class="auth-tab">Create Account</button>
+          </div>
+
+          <form id="auth-form" onsubmit="handleAuthSubmit(event)" style="padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+            <div id="signup-name-group" class="hidden">
+              <label class="field-label">Full Name / Paddler Name *</label>
+              <input type="text" id="auth-name" placeholder="e.g., Marco Reyes" class="input-field" />
+            </div>
+
+            <div>
+              <label class="field-label">Email Address *</label>
+              <input type="email" id="auth-email" required placeholder="you@team.com" class="input-field" />
+            </div>
+
+            <div>
+              <label class="field-label">Password *</label>
+              <input type="password" id="auth-password" required minlength="4" placeholder="••••••••" class="input-field" />
+            </div>
+
+            <div id="auth-error-box" class="alert-error hidden"></div>
+
+            <button type="submit" id="auth-submit-btn" class="btn btn-teal w-full" style="padding: 11px; font-size: 13px;">
+              Log In to Workspace
+            </button>
+
+            <div style="display: flex; align-items: center; gap: 10px; color: var(--slate-400); font-size: 11px; font-weight: 600;">
+              <div style="flex: 1; height: 1px; background: var(--slate-200);"></div>
+              <span>OR QUICK ACCESS</span>
+              <div style="flex: 1; height: 1px; background: var(--slate-200);"></div>
+            </div>
+
+            <button type="button" onclick="handleQuickGuestLogin()" class="btn btn-ghost w-full" style="padding: 10px;">
+              ⚡ Instant Test Account (Auto-Assigns 5-Digit Unique ID)
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1B: INDEPENDENT PADDLER SELF CHECK-IN TERMINAL (KIOSK PORTAL)    -->
+  <!-- ===================================================================== -->
+  <div id="kiosk-view" class="overlay-screen dark-bg hidden flex-col">
+    <header class="topbar">
+      <div class="flex items-center" style="gap: 10px;">
+        <div class="brand-icon" style="width: 36px; height: 36px;">
+          <svg width="22" height="22" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7L12 15"/>
+            <path d="M2.5 5.5l2.5 2.5-1.8 1.8-2.5-2.5z" fill="currentColor"/>
+            <path d="M28 7L20 15"/>
+            <path d="M29.5 5.5l-2.5 2.5 1.8 1.8 2.5-2.5z" fill="currentColor"/>
+            <path d="M4 18h24l-3.2 4.5H7.2L4 18z" fill="currentColor" fill-opacity="0.22"/>
+            <path d="M3 26c2.5 0 2.5-1.3 5-1.3s2.5 1.3 5 1.3 2.5-1.3 5-1.3 2.5 1.3 5 1.3 2.5-1.3 6-1.3"/>
+          </svg>
+        </div>
+        <div>
+          <div style="font-weight: 800; font-size: 15px;">PaddlersAttendance<span style="color: var(--teal-400);">Tracker</span></div>
+          <div style="font-size: 11px; color: var(--teal-400); font-weight: 600;">Independent Self Check-In Terminal</div>
+        </div>
+      </div>
+      <button type="button" onclick="exitKioskPortal()" class="btn" style="background: rgba(255,255,255,0.12); color: #ffffff; border: 1px solid var(--slate-700);">
+        ← Back to Sheet / Login
+      </button>
+    </header>
+
+    <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 16px;">
+      <div class="card" style="max-width: 500px; width: 100%;">
+        <div style="background: var(--navy-900); color: #ffffff; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+          <div>
+            <span class="pill-badge" style="background: rgba(20, 184, 166, 0.2); color: var(--teal-400); border: 1px solid rgba(45, 212, 191, 0.35);">LIVE ATTENDANCE PORTAL</span>
+            <h2 style="font-size: 18px; font-weight: 800; margin-top: 6px;">Log Training Arrival</h2>
+            <p style="font-size: 12px; color: #cbd5e1; margin-top: 2px;">Enter your Unique ID, Full Name, and Arrival Time. Late arrivals after Call Time are automatically flagged.</p>
+          </div>
+          <div class="text-right shrink-0 hide-mobile">
+            <div id="kiosk-live-clock" class="font-mono" style="font-size: 17px; font-weight: 800; color: var(--teal-400);">06:00 AM</div>
+            <div id="kiosk-live-date" style="font-size: 11px; color: var(--slate-400);">Today</div>
+          </div>
+        </div>
+
+        <form onsubmit="handleKioskCheckInSubmit(event)" style="padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+          <div>
+            <div class="flex items-center justify-between" style="margin-bottom: 5px;">
+              <label class="field-label" style="margin: 0;">Team Invite Code *</label>
+              <span id="kiosk-team-name-hint" style="font-size: 11px; font-weight: 700;"></span>
+            </div>
+            <input type="text" id="kiosk-team-code" required oninput="onKioskTeamCodeChange()" placeholder="e.g., PADDLE-4829" class="input-field font-mono" style="text-transform: uppercase;" />
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px;">
+            <div>
+              <label class="field-label">Unique ID *</label>
+              <input type="text" id="kiosk-unique-id" required oninput="onKioskUniqueIdInput()" placeholder="48291" class="input-field font-mono" style="font-weight: 700;" />
+            </div>
+            <div>
+              <label class="field-label">Full Name *</label>
+              <input type="text" id="kiosk-paddler-name" required placeholder="e.g., Marco Reyes" class="input-field" />
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap: 10px;">
+            <div>
+              <label class="field-label">Paddling Side</label>
+              <select id="kiosk-side" class="select-field">
+                <option value="Left">Left Side</option>
+                <option value="Right">Right Side</option>
+                <option value="Drummer">Drummer</option>
+                <option value="Steerer">Steerer</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Target Attendance Sheet</label>
+              <select id="kiosk-sheet-select" onchange="populateKioskDates()" class="select-field">
+                <option value="">Enter Team Code first...</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap: 10px;">
+            <div>
+              <label class="field-label">Training Date *</label>
+              <select id="kiosk-date-select" class="select-field">
+                <option value="">Select scheduled date...</option>
+              </select>
+            </div>
+            <div>
+              <div class="flex items-center justify-between" style="margin-bottom: 5px;">
+                <label class="field-label" style="margin: 0;">Time of Arrival *</label>
+                <button type="button" onclick="setKioskTimeNow()" style="font-size: 11px; font-weight: 700; color: var(--teal-600);">Set Now</button>
+              </div>
+              <input type="time" id="kiosk-arrival-time" required class="input-field font-mono" style="font-weight: 700;" />
+            </div>
+          </div>
+
+          <div id="kiosk-error-box" class="alert-error hidden"></div>
+
+          <div id="kiosk-receipt-box" class="alert-success hidden">
+            <div class="flex items-center justify-between" style="margin-bottom: 4px;">
+              <span id="receipt-status-title" style="font-weight: 800; color: var(--emerald-700);">✅ Attendance Automatically Logged!</span>
+              <span id="receipt-timestamp" class="font-mono" style="font-size: 11px; font-weight: 800; background: var(--emerald-100); padding: 2px 7px; border-radius: 6px;"></span>
+            </div>
+            <p id="receipt-details" style="font-size: 12px; line-height: 1.45;"></p>
+          </div>
+
+          <button type="submit" class="btn btn-teal w-full" style="padding: 12px; font-size: 13px;">
+            ✓ Record My Attendance &amp; Arrival Time
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: REGISTERED TEAMS LOBBY (ZERO PRE-POPULATED TEAMS)             -->
+  <!-- ===================================================================== -->
+  <div id="lobby-view" class="overlay-screen hidden flex-col" style="background: var(--slate-100); z-index: 40;">
+    <header class="topbar">
+      <div class="flex items-center" style="gap: 10px;">
+        <div class="brand-icon" style="width: 36px; height: 36px;">
+          <svg width="22" height="22" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7L12 15"/>
+            <path d="M2.5 5.5l2.5 2.5-1.8 1.8-2.5-2.5z" fill="currentColor"/>
+            <path d="M28 7L20 15"/>
+            <path d="M29.5 5.5l-2.5 2.5 1.8 1.8 2.5-2.5z" fill="currentColor"/>
+            <path d="M4 18h24l-3.2 4.5H7.2L4 18z" fill="currentColor" fill-opacity="0.22"/>
+            <path d="M3 26c2.5 0 2.5-1.3 5-1.3s2.5 1.3 5 1.3 2.5-1.3 5-1.3 2.5 1.3 5 1.3 2.5-1.3 6-1.3"/>
+          </svg>
+        </div>
+        <span style="font-weight: 800; font-size: 16px;">PaddlersAttendance<span style="color: var(--teal-400);">Tracker</span></span>
+      </div>
+
+      <div class="flex items-center flex-wrap" style="gap: 8px;">
+        <button type="button" onclick="openCloudModal()" id="lobby-cloud-pill" class="pill-badge" style="background: rgba(255,255,255,0.1); color: #fde68a; border: 1px solid rgba(253,230,138,0.35);">
+          🟡 Local Mode
+        </button>
+        <button type="button" onclick="openKioskPortal('lobby')" class="btn" style="background: rgba(20, 184, 166, 0.2); color: var(--teal-400); border: 1px solid rgba(45, 212, 191, 0.4);">
+          ⏱️ Self Check-In Terminal
+        </button>
+        <button type="button" onclick="copyMyUniqueId()" id="lobby-unique-id-badge" class="pill-badge font-mono" style="background: var(--navy-950); color: #fcd34d; border: 1px solid rgba(252, 211, 77, 0.4);">
+          ID: #00000
+        </button>
+        <span id="lobby-user-badge" class="pill-badge" style="background: var(--navy-950); color: #99f6e4; border: 1px solid var(--slate-700);"></span>
+        <button type="button" onclick="handleLogout()" class="btn" style="color: #cbd5e1;">Sign Out</button>
+      </div>
+    </header>
+
+    <div class="lobby-container">
+      <!-- Permanent Identity Card -->
+      <div style="background: #ffffff; border: 1px solid var(--slate-200); border-radius: var(--radius-xl); padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; box-shadow: var(--shadow-sm);">
+        <div>
+          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--slate-400);">Your Permanent Paddler Identity</div>
+          <div style="font-size: 15px; font-weight: 800; color: var(--slate-900); margin-top: 3px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span id="lobby-profile-name">Paddler</span>
+            <span style="color: var(--slate-300);">•</span>
+            <span class="font-mono" style="color: var(--teal-600);" id="lobby-profile-id">Unique ID: #00000</span>
+          </div>
+          <p style="font-size: 12px; color: var(--slate-500); margin-top: 3px;">Enter this Unique ID + your Name in the <strong>Self Check-In Terminal</strong> to record your arrival time automatically.</p>
+        </div>
+        <button type="button" onclick="copyMyUniqueId()" class="btn btn-ghost">📋 Copy My Unique ID</button>
+      </div>
+
+      <!-- Register / Join Team Cards -->
+      <div class="grid-2">
+        <div style="background: #ffffff; border: 1px solid var(--slate-200); border-radius: var(--radius-xl); padding: 20px; box-shadow: var(--shadow-sm);">
+          <div style="font-size: 14px; font-weight: 800; color: var(--navy-900); margin-bottom: 4px;">🏆 Register a New Team</div>
+          <p style="font-size: 12px; color: var(--slate-500); margin-bottom: 12px;">You become the permanent <strong>Team Creator</strong>. Set the maximum number of paddlers who can join your attendance tracker.</p>
+          <form onsubmit="handleCreateTeam(event)" style="display: flex; flex-direction: column; gap: 8px;">
+            <div class="flex" style="gap: 8px;">
+              <input type="text" id="new-team-name" required placeholder="e.g., Manila Bay Paddlers" class="input-field" />
+              <div style="width: 112px;" class="shrink-0">
+                <input type="number" id="new-team-max-paddlers" required min="2" max="500" value="22" title="Max Paddlers Limit" placeholder="Max" class="input-field font-mono" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between">
+              <span style="font-size: 11px; color: var(--slate-500);">Max Paddlers Limit (right box, e.g., 22)</span>
+              <button type="submit" class="btn btn-teal shrink-0">Register Team</button>
+            </div>
+          </form>
+        </div>
+
+        <div style="background: #ffffff; border: 1px solid var(--slate-200); border-radius: var(--radius-xl); padding: 20px; box-shadow: var(--shadow-sm);">
+          <div style="font-size: 14px; font-weight: 800; color: var(--navy-900); margin-bottom: 4px;">🔑 Join Registered Team</div>
+          <p style="font-size: 12px; color: var(--slate-500); margin-bottom: 12px;">Enter the Team Invite Code. You will be automatically added to the team's attendance sheets.</p>
+          <form onsubmit="handleJoinTeam(event)" class="flex" style="gap: 8px;">
+            <input type="text" id="join-team-code" required placeholder="e.g., PADDLE-4829" class="input-field font-mono" style="text-transform: uppercase;" />
+            <button type="submit" class="btn btn-sky shrink-0">Join Team</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Teams List -->
+      <div>
+        <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--slate-400); margin-bottom: 10px;">Teams You Belong To</div>
+        <div id="my-teams-grid" class="grid-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: MAIN GOOGLE SHEETS-STYLE ATTENDANCE WORKSPACE                 -->
+  <!-- ===================================================================== -->
+  <div id="workspace-view" class="hidden flex-col" style="height: 100vh; overflow: hidden;">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="flex items-center" style="gap: 10px;">
+        <button type="button" onclick="returnToLobby()" title="Switch or Register Team" class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7L12 15"/>
+            <path d="M2.5 5.5l2.5 2.5-1.8 1.8-2.5-2.5z" fill="currentColor"/>
+            <path d="M28 7L20 15"/>
+            <path d="M29.5 5.5l-2.5 2.5 1.8 1.8 2.5-2.5z" fill="currentColor"/>
+            <path d="M4 18h24l-3.2 4.5H7.2L4 18z" fill="currentColor" fill-opacity="0.22"/>
+            <path d="M3 26c2.5 0 2.5-1.3 5-1.3s2.5 1.3 5 1.3 2.5-1.3 5-1.3 2.5 1.3 5 1.3 2.5-1.3 6-1.3"/>
+          </svg>
+        </button>
+        <div>
+          <div class="flex items-center flex-wrap" style="gap: 6px;">
+            <span style="font-weight: 800; font-size: 16px;">PaddlersAttendance<span style="color: var(--teal-400);">Tracker</span></span>
+            <button type="button" onclick="returnToLobby()" class="pill-badge" style="background: rgba(255,255,255,0.12); color: #99f6e4;">
+              <span id="header-team-name">Team Name</span> ▾
+            </button>
+            <button type="button" onclick="copyInviteCode()" id="header-invite-code" class="pill-badge font-mono" style="background: var(--navy-950); color: #cbd5e1; border: 1px solid var(--slate-700);">
+              Code: PADDLE-0000
+            </button>
+            <button type="button" onclick="copyMyUniqueId()" id="header-my-unique-id" class="pill-badge font-mono" style="background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4);">
+              My ID: #00000
+            </button>
+            <button type="button" onclick="openCloudModal()" id="ws-cloud-pill" class="pill-badge" style="background: rgba(255,255,255,0.1); color: #fde68a; border: 1px solid rgba(253,230,138,0.35);">
+              🟡 Local Mode
+            </button>
+            <span id="sheet-lock-badge" class="pill-badge hidden" style="background: rgba(245, 158, 11, 0.22); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4);">🔒 Locked</span>
+          </div>
+          <div style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">
+            <span id="header-team-subtitle" style="color: #99f6e4; font-weight: 600;">No Sheet Selected</span>
+            <span> • </span>
+            <span id="header-boat-meta">Create a sheet below to start</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center flex-wrap" style="gap: 8px;">
+        <button type="button" onclick="openQrModal()" class="btn" style="background: var(--navy-950); color: #e2e8f0; border: 1px solid var(--slate-700);">
+          📲 Dock QR
+        </button>
+
+        <button type="button" onclick="openMembersModal()" class="btn" style="background: var(--navy-950); color: #e2e8f0; border: 1px solid var(--slate-700);">
+          👥 Roster (<span id="header-member-count">1/22</span>)
+          <span id="header-my-role-pill" style="background: rgba(20, 184, 166, 0.2); color: var(--teal-400); padding: 1px 6px; border-radius: 5px; font-size: 10px; text-transform: uppercase;">Paddler</span>
+        </button>
+
+        <button type="button" onclick="openKioskPortal('workspace')" class="btn btn-teal">
+          ⏱️ Paddler Check-In Terminal
+        </button>
+
+        <button type="button" onclick="handleLogout()" class="btn" style="color: var(--slate-400);">Exit</button>
+      </div>
+    </header>
+
+    <!-- Google Sheets-Style Toolbar -->
+    <div class="toolbar">
+      <div class="flex items-center flex-wrap" style="gap: 6px;">
+        <button type="button" id="btn-generate-schedule" onclick="openScheduleModal()" class="btn btn-soft-sky">
+          📅 Generate Month Schedule
+        </button>
+
+        <button type="button" id="btn-add-date" onclick="openAddDateModal()" class="btn btn-ghost">
+          + Add Date
+        </button>
+
+        <button type="button" id="btn-add-paddler" onclick="openAddPaddlerModal()" class="btn btn-ghost">
+          + Add Paddler
+        </button>
+
+        <button type="button" id="btn-boat-lineup" onclick="openLineupModal()" class="btn btn-soft-teal">
+          🚣 Boat Lineup (20-Seater)
+        </button>
+
+        <button type="button" id="btn-toggle-lock" onclick="toggleSheetLock()" class="btn btn-soft-amber">
+          <span id="lock-btn-icon">🔓</span>
+          <span id="lock-btn-text">Lock Sheet</span>
+        </button>
+
+        <button type="button" onclick="exportToCSV()" class="btn btn-ghost">
+          📥 Export CSV
+        </button>
+      </div>
+
+      <div class="flex items-center" style="gap: 8px;">
+        <input type="text" id="search-input" oninput="renderSheet()" placeholder="🔍 Filter name or ID..." class="input-field" style="width: 165px; padding: 6px 10px; font-size: 12px;" />
+        <select id="side-filter" onchange="renderSheet()" class="select-field" style="width: 118px; padding: 6px 8px; font-size: 12px;">
+          <option value="ALL">All Sides</option>
+          <option value="Left">Left Side</option>
+          <option value="Right">Right Side</option>
+          <option value="Drummer">Drummer</option>
+          <option value="Steerer">Steerer</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Formula / Status Bar -->
+    <div class="formula-bar">
+      <div class="flex items-center min-w-0" style="gap: 8px;">
+        <span id="formula-cell-ref" class="font-mono" style="font-weight: 700; color: var(--slate-600); background: #ffffff; border: 1px solid var(--slate-200); padding: 2px 7px; border-radius: 5px; font-size: 11px;">A1</span>
+        <span style="color: var(--slate-400); font-style: italic; font-weight: 700;">fx</span>
+        <span id="formula-bar-text" class="truncate" style="color: var(--slate-600);">Select any cell to view attendance, call time, &amp; arrival details.</span>
+      </div>
+      <div id="permission-banner" class="pill-badge shrink-0"></div>
+    </div>
+
+    <!-- Main Spreadsheet Grid -->
+    <main class="sheet-viewport" id="grid-container">
+      <div id="no-sheets-empty-state" class="hidden" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center;">
+        <div style="width: 60px; height: 60px; border-radius: 16px; background: var(--slate-100); border: 1px solid var(--slate-200); display: flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 14px;">📊</div>
+        <h3 style="font-size: 16px; font-weight: 800; color: var(--slate-800);">No Attendance Sheets Created Yet</h3>
+        <p style="font-size: 12px; color: var(--slate-500); max-width: 420px; margin-top: 6px;">
+          This team workspace starts completely clean. The <strong>Team Creator, Managers, or Captains</strong> can create the first monthly or regatta attendance sheet.
+        </p>
+        <button type="button" id="btn-empty-create-sheet" onclick="openNewSheetModal()" class="btn btn-teal" style="margin-top: 16px; padding: 10px 18px;">
+          + Create First Attendance Sheet
+        </button>
+      </div>
+
+      <table class="gsheet" id="attendance-table">
+        <thead id="table-head"></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </main>
+
+    <!-- Bottom Sheet Tabs Footer -->
+    <footer class="sheet-footer">
+      <div class="flex items-center" style="gap: 6px; overflow-x: auto;" id="sheet-tabs-container"></div>
+
+      <div class="flex items-center shrink-0 hide-mobile" style="gap: 12px; font-size: 11px; color: var(--slate-500);">
+        <span><strong style="color: var(--emerald-600);">●</strong> On Time</span>
+        <span><strong style="color: var(--amber-500);">●</strong> Late</span>
+        <span><strong style="color: var(--rose-600);">●</strong> Out</span>
+        <span id="save-status" style="color: var(--emerald-700); font-weight: 700;">● Saved</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: REAL-TIME CLOUD SYNC SETUP (FIREBASE REALTIME DB REST)         -->
+  <!-- ===================================================================== -->
+  <div id="cloud-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size: 15px; font-weight: 800;">☁️ Real-Time Multi-Device Cloud Sync</h2>
+          <p style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">Sync paddler check-ins across all phones in real time</p>
+        </div>
+        <button type="button" onclick="closeModal('cloud-modal')" style="color: var(--slate-400); font-size: 20px;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="cloud-status-banner" style="padding: 10px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; background: var(--amber-50); border: 1px solid var(--amber-200); color: var(--amber-800);">
+          🟡 Currently in <strong>Local Browser Mode</strong>. Connect a free Firebase Realtime Database URL below so every phone sees updates live.
+        </div>
+
+        <div style="font-size: 12px; color: var(--slate-600); line-height: 1.5; background: var(--slate-50); padding: 12px; border-radius: 12px; border: 1px solid var(--slate-200);">
+          <strong>How to get your free URL in 60 seconds:</strong><br/>
+          1. Go to <strong>console.firebase.google.com</strong> → Create a project.<br/>
+          2. Open <strong>Build → Realtime Database → Create Database</strong> (Start in <em>Test Mode</em>).<br/>
+          3. Copy the database URL (e.g., <code class="font-mono">https://my-team-default-rtdb.firebaseio.com</code>) and paste it below.
+        </div>
+
+        <div>
+          <label class="field-label">Firebase Realtime Database URL</label>
+          <input type="url" id="cloud-db-url-input" placeholder="https://your-project-default-rtdb.firebaseio.com" class="input-field font-mono" />
+        </div>
+
+        <div class="flex items-center justify-between" style="padding-top: 8px; border-top: 1px solid var(--slate-100); gap: 8px;">
+          <button type="button" onclick="disconnectCloudSync()" class="btn btn-ghost">Use Local Mode</button>
+          <div class="flex" style="gap: 8px;">
+            <button type="button" onclick="closeModal('cloud-modal')" class="btn btn-ghost">Cancel</button>
+            <button type="button" onclick="connectCloudSync()" class="btn btn-teal">Connect Live Cloud</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: DOCK QR CODE CHECK-IN PASS                                     -->
+  <!-- ===================================================================== -->
+  <div id="qr-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size: 15px; font-weight: 800;">📲 Dockside QR Check-In Pass</h2>
+          <p style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">Display at the dock or share link so paddlers check in fast</p>
+        </div>
+        <button type="button" onclick="closeModal('qr-modal')" style="color: var(--slate-400); font-size: 20px;">&times;</button>
+      </div>
+      <div class="modal-body text-center">
+        <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 16px; padding: 18px;">
+          <div id="qr-team-title" style="font-size: 15px; font-weight: 800; color: var(--navy-900);">Team Name</div>
+          <canvas id="dock-qr-canvas" width="180" height="180" style="margin: 12px auto; display: block; border-radius: 12px; border: 4px solid #ffffff; box-shadow: var(--shadow-md);"></canvas>
+          <div style="font-size: 11px; color: var(--slate-500); font-weight: 600;">TEAM INVITE CODE</div>
+          <div id="qr-invite-code-display" class="font-mono" style="font-size: 20px; font-weight: 800; color: var(--teal-600); letter-spacing: 0.06em; margin-top: 2px;">PADDLE-0000</div>
+        </div>
+
+        <p style="font-size: 12px; color: var(--slate-600);">
+          Share the direct check-in link below in your team group chat—opening it launches the <strong>Self Check-In Terminal</strong> with your Team Code pre-filled.
+        </p>
+
+        <div class="flex" style="gap: 8px;">
+          <input type="text" id="qr-share-link-input" readonly class="input-field font-mono" style="font-size: 11px; background: var(--slate-50);" />
+          <button type="button" onclick="copyDockCheckInLink()" class="btn btn-teal shrink-0">📋 Copy Link</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: 20-SEATER DRAGON BOAT LINEUP PLANNER                           -->
+  <!-- ===================================================================== -->
+  <div id="lineup-modal" class="modal-backdrop hidden">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size: 15px; font-weight: 800;">🚣 20-Seater Dragon Boat Lineup Planner</h2>
+          <p style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">Build your boat seating from paddlers checked in on a selected training date</p>
+        </div>
+        <button type="button" onclick="closeModal('lineup-modal')" style="color: var(--slate-400); font-size: 20px;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="flex items-center justify-between flex-wrap" style="gap: 10px; background: var(--slate-50); padding: 10px 12px; border-radius: 12px; border: 1px solid var(--slate-200);">
+          <div class="flex items-center" style="gap: 8px;">
+            <label style="font-size: 12px; font-weight: 700; color: var(--slate-700);">Session Date:</label>
+            <select id="lineup-date-select" onchange="renderLineupPlanner()" class="select-field" style="width: 190px; padding: 6px 10px;"></select>
+          </div>
+          <div class="flex items-center flex-wrap" style="gap: 8px;">
+            <span id="lineup-balance-badge" class="pill-badge" style="background: var(--sky-100); color: #075985;">Left: 0 • Right: 0</span>
+            <button type="button" onclick="autoFillBoatLineup()" class="btn btn-teal">⚡ Auto-Fill Checked-In Crew</button>
+            <button type="button" onclick="clearBoatLineup()" class="btn btn-ghost">Clear</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="align-items: start;">
+          <!-- Left: Checked-In Bench -->
+          <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 14px; padding: 12px;">
+            <div style="font-size: 12px; font-weight: 800; color: var(--slate-800); margin-bottom: 6px;">
+              Checked-In Crew Bench (<span id="lineup-checkedin-count">0</span>)
+            </div>
+            <p style="font-size: 11px; color: var(--slate-500); margin-bottom: 10px;">Includes everyone marked Present or Late for this date.</p>
+            <div id="lineup-bench-list" style="max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;"></div>
+          </div>
+
+          <!-- Right: Boat Hull Seating -->
+          <div class="boat-hull">
+            <div class="text-center" style="margin-bottom: 10px;">
+              <div style="font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: var(--teal-400);">BOW • DRUMMER</div>
+              <select id="seat-drummer" onchange="updateLineupBalance()" class="seat-select" style="max-width: 210px; margin-top: 4px;"></select>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 34px 1fr; gap: 8px; text-align: center; font-size: 10px; font-weight: 800; color: #94a3b8; margin-bottom: 6px;">
+              <span>LEFT (PORT)</span>
+              <span>ROW</span>
+              <span>RIGHT (STARBOARD)</span>
+            </div>
+
+            <div id="boat-rows-container"></div>
+
+            <div class="text-center" style="margin-top: 10px;">
+              <div style="font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: var(--teal-400);">STERN • STEERER / HELM</div>
+              <select id="seat-steerer" onchange="updateLineupBalance()" class="seat-select" style="max-width: 210px; margin-top: 4px;"></select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: TEAM MEMBERS & CREATOR-ONLY ROLE ASSIGNMENT                    -->
+  <!-- ===================================================================== -->
+  <div id="members-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size: 15px; font-weight: 800;">👥 Team Roster, Capacity &amp; Roles</h2>
+          <p style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">Only the Team Creator can update roles (Captain &amp; Vice Captain have full access).</p>
+        </div>
+        <button type="button" onclick="closeModal('members-modal')" style="color: var(--slate-400); font-size: 20px;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="creator-role-notice" style="font-size: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid;"></div>
+
+        <!-- Team Capacity Limit Control -->
+        <div id="team-capacity-control-box" style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+          <div>
+            <div style="font-size: 12px; font-weight: 800; color: var(--slate-800);">Max Paddlers Capacity Limit</div>
+            <div style="font-size: 11px; color: var(--slate-500);">Joined: <strong id="modal-capacity-status">1 / 22</strong> paddlers</div>
+          </div>
+          <div id="capacity-edit-controls" class="flex items-center" style="gap: 6px;">
+            <input type="number" id="modal-max-paddlers-input" min="2" max="500" class="input-field font-mono" style="width: 78px; padding: 5px 8px; font-size: 12px;" />
+            <button type="button" onclick="updateTeamMaxPaddlers()" class="btn btn-navy" style="padding: 6px 10px;">Save Limit</button>
+          </div>
+        </div>
+
+        <div id="members-list-container" style="max-height: 260px; overflow-y: auto; border: 1px solid var(--slate-200); border-radius: 12px;"></div>
+        <div class="flex items-center justify-between" style="padding-top: 8px; border-top: 1px solid var(--slate-100);">
+          <button type="button" onclick="copyInviteCode()" style="font-size: 12px; font-weight: 700; color: var(--teal-600);">📋 Copy Team Invite Code</button>
+          <button type="button" onclick="closeModal('members-modal')" class="btn btn-navy">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: SMART MONTHLY SCHEDULE GENERATOR                               -->
+  <!-- ===================================================================== -->
+  <div id="schedule-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size: 15px; font-weight: 800;">📅 Monthly Training Schedule</h2>
+          <p style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">Auto-find all dates matching your training days &amp; Call Time</p>
+        </div>
+        <button type="button" onclick="closeModal('schedule-modal')" style="color: var(--slate-400); font-size: 20px;">&times;</button>
+      </div>
+
+      <form onsubmit="handleGenerateSchedule(event)" class="modal-body">
+        <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 10px;">
+          <div>
+            <label class="field-label">Month</label>
+            <select id="sched-month" onchange="previewScheduleDates()" class="select-field">
+              <option value="0">January</option>
+              <option value="1">February</option>
+              <option value="2">March</option>
+              <option value="3">April</option>
+              <option value="4" selected>May</option>
+              <option value="5">June</option>
+              <option value="6">July</option>
+              <option value="7">August</option>
+              <option value="8">September</option>
+              <option value="9">October</option>
+              <option value="10">November</option>
+              <option value="11">December</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Year</label>
+            <input type="number" id="sched-year" value="2026" min="2024" max="2035" onchange="previewScheduleDates()" class="input-field" />
+          </div>
+          <div>
+            <label class="field-label">Call Time</label>
+            <input type="time" id="sched-calltime" value="06:00" class="input-field font-mono" />
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label">Recurring Training Days</label>
+          <div class="day-chip-grid">
+            <label class="day-chip"><input type="checkbox" value="0" onchange="previewScheduleDates()" class="sched-day" checked /><span>Sun</span></label>
+            <label class="day-chip"><input type="checkbox" value="1" onchange="previewScheduleDates()" class="sched-day" /><span>Mon</span></label>
+            <label class="day-chip"><input type="checkbox" value="2" onchange="previewScheduleDates()" class="sched-day" /><span>Tue</span></label>
+            <label class="day-chip"><input type="checkbox" value="3" onchange="previewScheduleDates()" class="sched-day" checked /><span>Wed</span></label>
+            <label class="day-chip"><input type="checkbox" value="4" onchange="previewScheduleDates()" class="sched-day" /><span>Thu</span></label>
+            <label class="day-chip"><input type="checkbox" value="5" onchange="previewScheduleDates()" class="sched-day" checked /><span>Fri</span></label>
+            <label class="day-chip"><input type="checkbox" value="6" onchange="previewScheduleDates()" class="sched-day" checked /><span>Sat</span></label>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label">Apply Mode</label>
+          <select id="sched-mode" class="select-field">
+            <option value="replace">Replace current sheet dates with these generated dates</option>
+            <option value="merge">Merge &amp; append to existing sheet dates</option>
+          </select>
+        </div>
+
+        <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 12px; padding: 10px 12px;">
+          <div class="flex items-center justify-between" style="font-size: 12px; font-weight: 700; margin-bottom: 6px;">
+            <span>Detected Calendar Dates</span>
+            <span id="sched-preview-count" style="color: var(--teal-600);">0 dates</span>
+          </div>
+          <div id="sched-preview-pills" class="flex flex-wrap" style="gap: 5px; max-height: 90px; overflow-y: auto;"></div>
+        </div>
+
+        <div class="flex justify-end" style="gap: 8px; padding-top: 6px; border-top: 1px solid var(--slate-100);">
+          <button type="button" onclick="closeModal('schedule-modal')" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-sky">Apply Dates to Sheet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CREATE NEW TEAM SHEET TAB                                      -->
+  <!-- ===================================================================== -->
+  <div id="newsheet-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size: 15px; font-weight: 800;">📄 Create New Attendance Sheet</h2>
+          <p style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">Add a new monthly or regatta sheet tab for this team</p>
+        </div>
+        <button type="button" onclick="closeModal('newsheet-modal')" style="color: var(--slate-400); font-size: 20px;">&times;</button>
+      </div>
+
+      <form onsubmit="handleCreateNewSheet(event)" class="modal-body">
+        <div>
+          <label class="field-label">Sheet Name *</label>
+          <input type="text" id="newsheet-name" required placeholder="e.g., May 2026 - Standard Boat" class="input-field" />
+        </div>
+
+        <div class="grid-2" style="gap: 10px;">
+          <div>
+            <label class="field-label">Boat Capacity Target</label>
+            <select id="newsheet-capacity" class="select-field">
+              <option value="22">22 (Standard DB + Drum/Steer)</option>
+              <option value="20" selected>20 (Standard Paddlers)</option>
+              <option value="12">12 (Small Boat + Drum/Steer)</option>
+              <option value="10">10 (Small Boat Paddlers)</option>
+              <option value="6">6 (OC6 Outrigger)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Initial Roster</label>
+            <select id="newsheet-roster-copy" class="select-field">
+              <option value="team" selected>All Joined Team Members (Auto-Sync)</option>
+              <option value="copy">Copy Paddlers from Current Sheet</option>
+              <option value="blank">Blank Sheet (0 Paddlers)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex justify-end" style="gap: 8px; padding-top: 6px; border-top: 1px solid var(--slate-100);">
+          <button type="button" onclick="closeModal('newsheet-modal')" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-teal">Create Sheet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: ADD SINGLE DATE COLUMN                                         -->
+  <!-- ===================================================================== -->
+  <div id="adddate-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 400px;">
+      <div class="modal-header">
+        <h2 style="font-size: 14px; font-weight: 800;">📅 Add Single Training / Race Date</h2>
+        <button type="button" onclick="closeModal('adddate-modal')" style="color: var(--slate-400); font-size: 20px;">&times;</button>
+      </div>
+      <form onsubmit="handleAddSingleDate(event)" class="modal-body">
+        <div class="grid-2" style="gap: 10px;">
+          <div>
+            <label class="field-label">Select Date *</label>
+            <input type="date" id="single-date-input" required class="input-field" />
+          </div>
+          <div>
+            <label class="field-label">Call Time</label>
+            <input type="time" id="single-date-calltime" value="06:00" class="input-field font-mono" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Session Note (Optional)</label>
+          <input type="text" id="single-date-label" placeholder="e.g., Regatta Day 1, Time Trial" class="input-field" />
+        </div>
+        <div class="flex justify-end" style="gap: 8px;">
+          <button type="button" onclick="closeModal('adddate-modal')" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-navy">Add Column</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: ADD PADDLER ROW (CAPTAIN / MANAGER / CREATOR)                  -->
+  <!-- ===================================================================== -->
+  <div id="addpaddler-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 400px;">
+      <div class="modal-header">
+        <h2 style="font-size: 14px; font-weight: 800;">🚣 Add Paddler to Roster</h2>
+        <button type="button" onclick="closeModal('addpaddler-modal')" style="color: var(--slate-400); font-size: 20px;">&times;</button>
+      </div>
+      <form onsubmit="handleAddPaddlerRow(event)" class="modal-body">
+        <div>
+          <label class="field-label">Unique Paddler ID (5-Digit, Optional)</label>
+          <input type="text" id="new-paddler-uid" placeholder="e.g., 48291" class="input-field font-mono" />
+        </div>
+        <div>
+          <label class="field-label">Paddler Full Name *</label>
+          <input type="text" id="new-paddler-name" required placeholder="e.g., Sofia Mendoza" class="input-field" />
+        </div>
+        <div>
+          <label class="field-label">Primary Side / Position</label>
+          <select id="new-paddler-side" class="select-field">
+            <option value="Left">Left Side</option>
+            <option value="Right">Right Side</option>
+            <option value="Drummer">Drummer</option>
+            <option value="Steerer">Steerer</option>
+          </select>
+        </div>
+        <div class="flex justify-end" style="gap: 8px;">
+          <button type="button" onclick="closeModal('addpaddler-modal')" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-navy">Add to Sheet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast-popup toast-hidden">
+    <span id="toast-icon">✅</span>
+    <span id="toast-msg">Saved</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SELF-CONTAINED VANILLA JS (CLOUD SYNC + QR + LATE FLAGS + LINEUP)     -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      var DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      var MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var STATUS_CYCLE = ['', 'P', 'L', 'T', 'A'];
+      var STORAGE_KEY = 'paddlers_attendance_tracker_v1';
+      var CLOUD_URL_KEY = 'paddlers_attendance_tracker_firebase_url';
+
+      var authMode = 'login';
+      var currentUser = null;
+      var allTeams = [];
+      var activeTeamId = null;
+      var activeSheetId = null;
+      var kioskReturnTarget = 'auth';
+      var cloudDbUrl = '';
+      var cloudPollTimer = null;
+
+      var memoryStore = { users: {}, teams: [], sessionUid: null };
+
+      function getStore() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              memoryStore = parsed;
+              return parsed;
+            }
+          }
+        } catch (err) {}
+        return memoryStore;
+      }
+
+      function saveStore(data) {
+        memoryStore = {
+          users: data.users || {},
+          teams: data.teams || [],
+          sessionUid: data.sessionUid || null
+        };
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryStore));
+        } catch (err) {}
+      }
+
+      // =====================================================================
+      // REAL-TIME CLOUD SYNC (ZERO-SDK NATIVE FETCH TO FIREBASE RTDB)
+      // =====================================================================
+      function loadCloudConfig() {
+        try {
+          var savedUrl = window.localStorage.getItem(CLOUD_URL_KEY);
+          if (savedUrl) cloudDbUrl = savedUrl.replace(/\/+$/, '');
+        } catch (err) {}
+        updateCloudBadges();
+        if (cloudDbUrl) {
+          startCloudPolling();
+        }
+      }
+
+      function updateCloudBadges() {
+        var pills = ['auth-cloud-pill', 'lobby-cloud-pill', 'ws-cloud-pill'];
+        pills.forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          if (cloudDbUrl) {
+            el.textContent = '🟢 Live Cloud Sync';
+            el.style.background = 'rgba(16, 185, 129, 0.2)';
+            el.style.color = '#6ee7b7';
+            el.style.borderColor = 'rgba(110, 231, 183, 0.4)';
+          } else {
+            el.textContent = id === 'auth-cloud-pill' ? '🟡 Local Mode • Configure Cloud Sync' : '🟡 Local Mode';
+            el.style.background = 'rgba(255, 255, 255, 0.1)';
+            el.style.color = '#fde68a';
+            el.style.borderColor = 'rgba(253, 230, 138, 0.35)';
+          }
+        });
+      }
+
+      window.openCloudModal = function () {
+        document.getElementById('cloud-db-url-input').value = cloudDbUrl;
+        var banner = document.getElementById('cloud-status-banner');
+        if (cloudDbUrl) {
+          banner.style.background = 'var(--emerald-50)';
+          banner.style.borderColor = '#6ee7b7';
+          banner.style.color = '#065f46';
+          banner.innerHTML = '🟢 <strong>Connected to Live Cloud Sync:</strong> <span class="font-mono">' + escapeHtml(cloudDbUrl) + '</span>';
+        } else {
+          banner.style.background = 'var(--amber-50)';
+          banner.style.borderColor = 'var(--amber-200)';
+          banner.style.color = 'var(--amber-800)';
+          banner.innerHTML = '🟡 Currently in <strong>Local Browser Mode</strong>. Connect a free Firebase Realtime Database URL below so every phone sees updates live.';
+        }
+        openModal('cloud-modal');
+      };
+
+      window.connectCloudSync = function () {
+        var rawUrl = document.getElementById('cloud-db-url-input').value.trim().replace(/\/+$/, '');
+        if (!rawUrl || rawUrl.indexOf('https://') !== 0) {
+          showToast('Enter a valid https:// Firebase Realtime Database URL', '⚠️');
+          return;
+        }
+        cloudDbUrl = rawUrl;
+        try { window.localStorage.setItem(CLOUD_URL_KEY, cloudDbUrl); } catch (err) {}
+        updateCloudBadges();
+        pushCloudState();
+        startCloudPolling();
+        closeModal('cloud-modal');
+        showToast('Connected to Live Cloud Sync!', '☁️');
+      };
+
+      window.disconnectCloudSync = function () {
+        cloudDbUrl = '';
+        if (cloudPollTimer) clearInterval(cloudPollTimer);
+        try { window.localStorage.removeItem(CLOUD_URL_KEY); } catch (err) {}
+        updateCloudBadges();
+        closeModal('cloud-modal');
+        showToast('Switched to Local Mode', '🟡');
+      };
+
+      function pushCloudState() {
+        if (!cloudDbUrl || typeof window.fetch !== 'function') return;
+        var store = getStore();
+        var payload = {
+          users: store.users || {},
+          teams: store.teams || [],
+          updatedAt: Date.now()
+        };
+        window.fetch(cloudDbUrl + '/paddlers_attendance_v1.json', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).catch(function () {});
+      }
+
+      function pullCloudState() {
+        if (!cloudDbUrl || typeof window.fetch !== 'function') return;
+        window.fetch(cloudDbUrl + '/paddlers_attendance_v1.json')
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .then(function (remote) {
+            if (!remote || typeof remote !== 'object') return;
+            var store = getStore();
+            var mergedUsers = Object.assign({}, store.users || {}, remote.users || {});
+            var remoteTeams = Array.isArray(remote.teams) ? remote.teams : [];
+            if (remoteTeams.length > 0 || Object.keys(mergedUsers).length > Object.keys(store.users || {}).length) {
+              var mergedTeamsMap = {};
+              (store.teams || []).forEach(function (t) { mergedTeamsMap[t.id] = t; });
+              remoteTeams.forEach(function (t) { mergedTeamsMap[t.id] = t; });
+              var mergedTeamsList = Object.keys(mergedTeamsMap).map(function (k) { return mergedTeamsMap[k]; });
+
+              var changed = JSON.stringify(mergedTeamsList) !== JSON.stringify(store.teams || []);
+              store.users = mergedUsers;
+              store.teams = mergedTeamsList;
+              saveStore(store);
+              allTeams = mergedTeamsList;
+
+              if (changed) {
+                renderLobbyTeams();
+                if (activeTeamId) updateWorkspaceUI();
+              }
+            }
+          })
+          .catch(function () {});
+      }
+
+      function startCloudPolling() {
+        if (cloudPollTimer) clearInterval(cloudPollTimer);
+        pullCloudState();
+        cloudPollTimer = setInterval(pullCloudState, 3500);
+      }
+
+      // =====================================================================
+      // ID & INVITE CODE GENERATORS
+      // =====================================================================
+      function generateUniquePaddlerNumber(existingUsersMap) {
+        var usedIds = {};
+        var users = existingUsersMap || {};
+        Object.keys(users).forEach(function (k) {
+          if (users[k] && users[k].uniqueId) usedIds[String(users[k].uniqueId)] = true;
+        });
+        var candidate = '';
+        do {
+          candidate = String(Math.floor(10000 + Math.random() * 90000));
+        } while (usedIds[candidate]);
+        return candidate;
+      }
+
+      function generateInviteCode() {
+        var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        var suffix = '';
+        for (var i = 0; i < 4; i++) {
+          suffix += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return 'PADDLE-' + suffix;
+      }
+
+      // =====================================================================
+      // 1. AUTHENTICATION & PERMANENT 5-DIGIT UNIQUE PADDLER ID
+      // =====================================================================
+      window.switchAuthTab = function (mode) {
+        authMode = mode;
+        var loginTab = document.getElementById('tab-login');
+        var signupTab = document.getElementById('tab-signup');
+        var nameGroup = document.getElementById('signup-name-group');
+        var nameInput = document.getElementById('auth-name');
+        var submitBtn = document.getElementById('auth-submit-btn');
+        document.getElementById('auth-error-box').classList.add('hidden');
+
+        if (mode === 'signup') {
+          signupTab.classList.add('active');
+          loginTab.classList.remove('active');
+          nameGroup.classList.remove('hidden');
+          nameInput.required = true;
+          submitBtn.textContent = 'Create Account & Get 5-Digit Unique ID';
+        } else {
+          loginTab.classList.add('active');
+          signupTab.classList.remove('active');
+          nameGroup.classList.add('hidden');
+          nameInput.required = false;
+          submitBtn.textContent = 'Log In to Workspace';
+        }
+      };
+
+      window.handleAuthSubmit = function (e) {
+        e.preventDefault();
+        var email = document.getElementById('auth-email').value.trim().toLowerCase();
+        var password = document.getElementById('auth-password').value;
+        var displayName = document.getElementById('auth-name').value.trim();
+        var errBox = document.getElementById('auth-error-box');
+        errBox.classList.add('hidden');
+
+        var store = getStore();
+        if (!store.users) store.users = {};
+        var userList = Object.keys(store.users).map(function (k) { return store.users[k]; });
+
+        if (authMode === 'signup') {
+          var existingUser = userList.find(function (u) { return u.email === email; });
+          if (existingUser) {
+            errBox.textContent = 'An account with this email already exists. Switch to "Log In" above.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+          var uid = 'uid-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+          var uniqueId = generateUniquePaddlerNumber(store.users);
+          var newUser = {
+            uid: uid,
+            uniqueId: uniqueId,
+            email: email,
+            name: displayName || email.split('@')[0],
+            password: password,
+            createdAt: new Date().toISOString()
+          };
+          store.users[uid] = newUser;
+          store.sessionUid = uid;
+          saveStore(store);
+          pushCloudState();
+          onUserLoggedIn(newUser);
+          showToast('Account created! Your Unique Paddler ID is #' + uniqueId, '🎉');
+        } else {
+          var matchedUser = userList.find(function (u) { return u.email === email; });
+          if (!matchedUser) {
+            errBox.textContent = 'No account found for this email. Click "Create Account" above to register.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+          if (matchedUser.password !== password) {
+            errBox.textContent = 'Incorrect password. Please try again.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+          if (!matchedUser.uniqueId) {
+            matchedUser.uniqueId = generateUniquePaddlerNumber(store.users);
+          }
+          store.sessionUid = matchedUser.uid;
+          saveStore(store);
+          onUserLoggedIn(matchedUser);
+        }
+      };
+
+      window.handleQuickGuestLogin = function () {
+        var store = getStore();
+        if (!store.users) store.users = {};
+        var uniqueId = generateUniquePaddlerNumber(store.users);
+        var uid = 'uid-' + uniqueId;
+        var guestUser = {
+          uid: uid,
+          uniqueId: uniqueId,
+          email: 'paddler' + uniqueId + '@paddlersattendancetracker.com',
+          name: 'Paddler #' + uniqueId,
+          password: 'demo',
+          createdAt: new Date().toISOString()
+        };
+        store.users[uid] = guestUser;
+        store.sessionUid = uid;
+        saveStore(store);
+        pushCloudState();
+        onUserLoggedIn(guestUser);
+        showToast('Signed in! Your Unique Paddler ID is #' + uniqueId, '⚡');
+      };
+
+      window.handleLogout = function () {
+        var store = getStore();
+        store.sessionUid = null;
+        saveStore(store);
+        currentUser = null;
+        activeTeamId = null;
+        activeSheetId = null;
+        document.getElementById('workspace-view').classList.add('hidden');
+        document.getElementById('lobby-view').classList.add('hidden');
+        document.getElementById('auth-view').classList.remove('hidden');
+        showToast('Signed out', '👋');
+      };
+
+      function onUserLoggedIn(userObj) {
+        currentUser = userObj;
+        var store = getStore();
+        allTeams = store.teams || [];
+        document.getElementById('auth-view').classList.add('hidden');
+        document.getElementById('lobby-user-badge').textContent = '👤 ' + currentUser.name;
+        document.getElementById('lobby-unique-id-badge').textContent = 'ID: #' + currentUser.uniqueId;
+        document.getElementById('lobby-profile-name').textContent = currentUser.name;
+        document.getElementById('lobby-profile-id').textContent = 'Unique ID: #' + currentUser.uniqueId;
+        showLobbyView();
+      }
+
+      window.copyMyUniqueId = function () {
+        if (!currentUser) return;
+        copyTextToClipboard(currentUser.uniqueId);
+        showToast('Copied your Unique Paddler ID: ' + currentUser.uniqueId, '📋');
+      };
+
+      function copyTextToClipboard(text) {
+        var tempInput = document.createElement('input');
+        tempInput.value = text;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+      }
+
+      // =====================================================================
+      // 2. INDEPENDENT PADDLER SELF CHECK-IN TERMINAL + LATE ARRIVAL FLAGS
+      // =====================================================================
+      function formatTime12Hour(time24) {
+        if (!time24 || time24.indexOf(':') === -1) return time24 || '';
+        var parts = time24.split(':');
+        var h = parseInt(parts[0], 10);
+        var mStr = parts[1];
+        var ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12;
+        if (h === 0) h = 12;
+        return String(h).padStart(2, '0') + ':' + mStr + ' ' + ampm;
+      }
+
+      function timeToMinutes(time24) {
+        if (!time24 || time24.indexOf(':') === -1) return null;
+        var parts = time24.split(':');
+        return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+      }
+
+      window.setKioskTimeNow = function () {
+        var now = new Date();
+        var hh = String(now.getHours()).padStart(2, '0');
+        var mm = String(now.getMinutes()).padStart(2, '0');
+        document.getElementById('kiosk-arrival-time').value = hh + ':' + mm;
+      };
+
+      function updateKioskClock() {
+        var now = new Date();
+        var hh = String(now.getHours()).padStart(2, '0');
+        var mm = String(now.getMinutes()).padStart(2, '0');
+        var clockEl = document.getElementById('kiosk-live-clock');
+        var dateEl = document.getElementById('kiosk-live-date');
+        if (clockEl) clockEl.textContent = formatTime12Hour(hh + ':' + mm);
+        if (dateEl) {
+          dateEl.textContent = DAY_NAMES[now.getDay()] + ', ' + MONTH_NAMES[now.getMonth()] + ' ' + now.getDate() + ', ' + now.getFullYear();
+        }
+      }
+      setInterval(updateKioskClock, 10000);
+
+      window.openKioskPortal = function (fromView, prefillTeamCode) {
+        kioskReturnTarget = fromView || (currentUser ? 'lobby' : 'auth');
+        document.getElementById('kiosk-error-box').classList.add('hidden');
+        document.getElementById('kiosk-receipt-box').classList.add('hidden');
+        updateKioskClock();
+        setKioskTimeNow();
+
+        var store = getStore();
+        allTeams = store.teams || [];
+
+        var activeTeam = getActiveTeam();
+        if (prefillTeamCode) {
+          document.getElementById('kiosk-team-code').value = prefillTeamCode.toUpperCase();
+        } else if (activeTeam) {
+          document.getElementById('kiosk-team-code').value = activeTeam.inviteCode;
+        }
+        if (currentUser) {
+          document.getElementById('kiosk-unique-id').value = currentUser.uniqueId;
+          document.getElementById('kiosk-paddler-name').value = currentUser.name;
+        }
+
+        onKioskTeamCodeChange();
+
+        document.getElementById('auth-view').classList.add('hidden');
+        document.getElementById('lobby-view').classList.add('hidden');
+        document.getElementById('workspace-view').classList.add('hidden');
+        document.getElementById('kiosk-view').classList.remove('hidden');
+      };
+
+      window.exitKioskPortal = function () {
+        document.getElementById('kiosk-view').classList.add('hidden');
+        if (kioskReturnTarget === 'workspace' && currentUser && activeTeamId) {
+          document.getElementById('workspace-view').classList.remove('hidden');
+          updateWorkspaceUI();
+        } else if (currentUser) {
+          showLobbyView();
+        } else {
+          document.getElementById('auth-view').classList.remove('hidden');
+        }
+      };
+
+      window.onKioskTeamCodeChange = function () {
+        var code = document.getElementById('kiosk-team-code').value.trim().toUpperCase();
+        var hintEl = document.getElementById('kiosk-team-name-hint');
+        var sheetSelect = document.getElementById('kiosk-sheet-select');
+        var team = allTeams.find(function (t) { return (t.inviteCode || '').toUpperCase() === code; });
+
+        sheetSelect.innerHTML = '';
+        if (!team) {
+          hintEl.textContent = code ? 'Team not found' : '';
+          hintEl.style.color = 'var(--rose-600)';
+          sheetSelect.innerHTML = '<option value="">Enter valid Team Code...</option>';
+          populateKioskDates();
+          return;
+        }
+
+        hintEl.textContent = '✓ ' + team.name;
+        hintEl.style.color = 'var(--emerald-700)';
+
+        var sheets = team.sheets || [];
+        if (sheets.length === 0) {
+          sheetSelect.innerHTML = '<option value="">No sheets created by Manager yet</option>';
+        } else {
+          sheets.forEach(function (s) {
+            var opt = document.createElement('option');
+            opt.value = s.id;
+            opt.textContent = s.name;
+            if (s.id === activeSheetId) opt.selected = true;
+            sheetSelect.appendChild(opt);
+          });
+        }
+        populateKioskDates();
+        onKioskUniqueIdInput();
+      };
+
+      window.onKioskUniqueIdInput = function () {
+        var code = document.getElementById('kiosk-team-code').value.trim().toUpperCase();
+        var enteredId = document.getElementById('kiosk-unique-id').value.trim().replace(/^#/, '');
+        var team = allTeams.find(function (t) { return (t.inviteCode || '').toUpperCase() === code; });
+        if (!team || !enteredId) return;
+
+        var members = Object.keys(team.members || {}).map(function (k) { return team.members[k]; });
+        var matchedMember = members.find(function (m) { return String(m.uniqueId) === enteredId; });
+        if (matchedMember) {
+          document.getElementById('kiosk-paddler-name').value = matchedMember.name;
+          return;
+        }
+        var store = getStore();
+        var users = Object.keys(store.users || {}).map(function (k) { return store.users[k]; });
+        var matchedUser = users.find(function (u) { return String(u.uniqueId) === enteredId; });
+        if (matchedUser) {
+          document.getElementById('kiosk-paddler-name').value = matchedUser.name;
+        }
+      };
+
+      window.populateKioskDates = function () {
+        var code = document.getElementById('kiosk-team-code').value.trim().toUpperCase();
+        var sheetId = document.getElementById('kiosk-sheet-select').value;
+        var dateSelect = document.getElementById('kiosk-date-select');
+
+        dateSelect.innerHTML = '';
+        var team = allTeams.find(function (t) { return (t.inviteCode || '').toUpperCase() === code; });
+        var sheet = team && (team.sheets || []).find(function (s) { return s.id === sheetId; });
+
+        var today = new Date();
+        var todayIso = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+
+        if (!sheet || !(sheet.dates || []).length) {
+          dateSelect.innerHTML = '<option value="TODAY">Today (' + todayIso + ')</option>';
+          return;
+        }
+
+        var foundToday = false;
+        sheet.dates.forEach(function (d) {
+          var opt = document.createElement('option');
+          opt.value = d.iso;
+          var callHint = d.callTime ? ' [Call: ' + formatTime12Hour(d.callTime) + ']' : '';
+          opt.textContent = d.dayName + ', ' + d.monthShort + ' ' + d.dayNum + callHint + (d.iso === todayIso ? ' — TODAY' : '');
+          if (d.iso === todayIso) {
+            opt.selected = true;
+            foundToday = true;
+          }
+          dateSelect.appendChild(opt);
+        });
+
+        if (!foundToday) {
+          var optToday = document.createElement('option');
+          optToday.value = todayIso;
+          optToday.textContent = 'Today (' + MONTH_NAMES[today.getMonth()] + ' ' + today.getDate() + ') — Auto-Add Column';
+          optToday.selected = true;
+          dateSelect.insertBefore(optToday, dateSelect.firstChild);
+        }
+      };
+
+      window.handleKioskCheckInSubmit = function (e) {
+        e.preventDefault();
+        var errBox = document.getElementById('kiosk-error-box');
+        var receiptBox = document.getElementById('kiosk-receipt-box');
+        errBox.classList.add('hidden');
+        receiptBox.classList.add('hidden');
+
+        var code = document.getElementById('kiosk-team-code').value.trim().toUpperCase();
+        var uniqueId = document.getElementById('kiosk-unique-id').value.trim().replace(/^#/, '');
+        var paddlerName = document.getElementById('kiosk-paddler-name').value.trim();
+        var side = document.getElementById('kiosk-side').value;
+        var sheetId = document.getElementById('kiosk-sheet-select').value;
+        var selectedDateVal = document.getElementById('kiosk-date-select').value;
+        var rawTime24 = document.getElementById('kiosk-arrival-time').value;
+
+        var team = allTeams.find(function (t) { return (t.inviteCode || '').toUpperCase() === code; });
+        if (!team) {
+          errBox.textContent = 'Invalid Team Invite Code. Please ask your Manager or Team Creator for the code.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (!team.sheets || team.sheets.length === 0) {
+          errBox.textContent = 'This team has no attendance sheets yet. Ask the Team Creator or Manager to create a sheet first.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        var sheet = team.sheets.find(function (s) { return s.id === sheetId; }) || team.sheets[0];
+        if (!uniqueId || !paddlerName || !rawTime24) {
+          errBox.textContent = 'Please complete your Unique Paddler ID, Full Name, and Time of Arrival.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        var today = new Date();
+        var todayIso = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+        var targetIso = (!selectedDateVal || selectedDateVal === 'TODAY') ? todayIso : selectedDateVal;
+
+        if (!sheet.dates) sheet.dates = [];
+        var dateCol = sheet.dates.find(function (d) { return d.iso === targetIso; });
+        if (!dateCol) {
+          var parts = targetIso.split('-').map(Number);
+          var dt = new Date(parts[0], parts[1] - 1, parts[2]);
+          dateCol = {
+            iso: targetIso,
+            dayName: DAY_NAMES[dt.getDay()],
+            monthShort: MONTH_NAMES[parts[1] - 1],
+            dayNum: parts[2],
+            callTime: '06:00',
+            label: ''
+          };
+          sheet.dates.push(dateCol);
+          sheet.dates.sort(function (a, b) { return a.iso.localeCompare(b.iso); });
+        }
+
+        // Check Call Time for Late-Arrival Flag
+        var isLate = false;
+        if (dateCol.callTime) {
+          var arrivalMins = timeToMinutes(rawTime24);
+          var callMins = timeToMinutes(dateCol.callTime);
+          if (arrivalMins !== null && callMins !== null && arrivalMins > callMins) {
+            isLate = true;
+          }
+        }
+
+        if (!sheet.paddlers) sheet.paddlers = [];
+        if (!sheet.attendance) sheet.attendance = {};
+
+        var paddlerRow = sheet.paddlers.find(function (p) {
+          return (p.uniqueId && String(p.uniqueId) === uniqueId) || p.name.toLowerCase() === paddlerName.toLowerCase();
+        });
+
+        if (!paddlerRow) {
+          paddlerRow = {
+            id: 'p-' + Date.now(),
+            uniqueId: uniqueId,
+            name: paddlerName,
+            side: side
+          };
+          sheet.paddlers.push(paddlerRow);
+        } else {
+          paddlerRow.uniqueId = uniqueId;
+          paddlerRow.name = paddlerName;
+          paddlerRow.side = side;
+        }
+
+        var formattedTime = formatTime12Hour(rawTime24);
+        var statusCode = isLate ? 'L' : 'P';
+        if (!sheet.attendance[paddlerRow.id]) sheet.attendance[paddlerRow.id] = {};
+        sheet.attendance[paddlerRow.id][targetIso] = {
+          status: statusCode,
+          time: formattedTime
+        };
+
+        persistTeam(team);
+
+        var titleEl = document.getElementById('receipt-status-title');
+        if (isLate) {
+          receiptBox.style.background = 'var(--amber-50)';
+          receiptBox.style.borderColor = '#fbbf24';
+          titleEl.style.color = 'var(--amber-800)';
+          titleEl.textContent = '⏰ Checked In — Flagged as LATE (Call Time: ' + formatTime12Hour(dateCol.callTime) + ')';
+        } else {
+          receiptBox.style.background = 'var(--emerald-50)';
+          receiptBox.style.borderColor = '#6ee7b7';
+          titleEl.style.color = 'var(--emerald-700)';
+          titleEl.textContent = '✅ Checked In On Time!';
+        }
+
+        document.getElementById('receipt-timestamp').textContent = formattedTime;
+        document.getElementById('receipt-details').innerHTML =
+          '<strong>#' + escapeHtml(uniqueId) + ' — ' + escapeHtml(paddlerName) + '</strong> (' + escapeHtml(side) + ') logged as <strong>' + (isLate ? '⏰ Late' : '✓ Present') + ' (' + escapeHtml(formattedTime) + ')</strong> on <strong>' + escapeHtml(team.name) + '</strong> → <em>' + escapeHtml(sheet.name) + '</em> for <strong>' + escapeHtml(dateCol.dayName + ', ' + dateCol.monthShort + ' ' + dateCol.dayNum) + '</strong>.';
+        receiptBox.classList.remove('hidden');
+        showToast((isLate ? '⏰ Late check-in: ' : '✅ Checked in: ') + paddlerName + ' at ' + formattedTime, isLate ? '⏰' : '✅');
+      };
+
+      // =====================================================================
+      // 3. REGISTERED TEAMS LOBBY (CREATE / JOIN / SWITCH TEAMS)
+      // =====================================================================
+      function persistTeam(teamObj) {
+        var statusEl = document.getElementById('save-status');
+        if (statusEl) statusEl.textContent = 'Saving...';
+
+        var store = getStore();
+        if (!store.teams) store.teams = [];
+        var idx = store.teams.findIndex(function (t) { return t.id === teamObj.id; });
+        if (idx >= 0) store.teams[idx] = teamObj;
+        else store.teams.push(teamObj);
+        saveStore(store);
+        allTeams = store.teams;
+        pushCloudState();
+
+        renderLobbyTeams();
+        if (activeTeamId === teamObj.id) {
+          updateWorkspaceUI();
+        }
+
+        if (statusEl) {
+          setTimeout(function () {
+            statusEl.textContent = cloudDbUrl ? '☁️ Synced' : '● Saved';
+          }, 150);
+        }
+      }
+
+      function showLobbyView() {
+        document.getElementById('workspace-view').classList.add('hidden');
+        document.getElementById('kiosk-view').classList.add('hidden');
+        document.getElementById('lobby-view').classList.remove('hidden');
+        renderLobbyTeams();
+      }
+
+      window.returnToLobby = function () {
+        activeTeamId = null;
+        activeSheetId = null;
+        showLobbyView();
+      };
+
+      function renderLobbyTeams() {
+        var grid = document.getElementById('my-teams-grid');
+        if (!grid || !currentUser) return;
+        grid.innerHTML = '';
+
+        var myTeams = allTeams.filter(function (t) {
+          return (t.members && t.members[currentUser.uid]) || t.creatorId === currentUser.uid;
+        });
+
+        if (myTeams.length === 0) {
+          grid.innerHTML =
+            '<div style="grid-column: 1 / -1; background: #ffffff; border: 1px dashed var(--slate-300); border-radius: 16px; padding: 32px; text-align: center;">' +
+              '<p style="font-size: 14px; font-weight: 800; color: var(--slate-700);">No Registered Teams Yet</p>' +
+              '<p style="font-size: 12px; color: var(--slate-500); margin-top: 4px;">Register a new team above to become its Team Creator, or enter an Invite Code to join an existing team.</p>' +
+            '</div>';
+          return;
+        }
+
+        myTeams.forEach(function (team) {
+          var isCreator = team.creatorId === currentUser.uid;
+          var myRole = isCreator ? 'creator' : ((team.members && team.members[currentUser.uid] && team.members[currentUser.uid].role) || 'paddler');
+          var memberCount = Object.keys(team.members || {}).length;
+          var maxPaddlers = team.maxPaddlers || 22;
+          var sheetCount = (team.sheets || []).length;
+
+          var roleBadge = isCreator
+            ? '<span class="pill-badge" style="background: var(--amber-100); color: var(--amber-800); border: 1px solid var(--amber-200);">👑 Team Creator</span>'
+            : myRole === 'captain'
+            ? '<span class="pill-badge" style="background: var(--sky-100); color: #075985; border: 1px solid #bae6fd;">🧭 Captain</span>'
+            : myRole === 'vice_captain'
+            ? '<span class="pill-badge" style="background: var(--emerald-100); color: var(--emerald-700); border: 1px solid #6ee7b7;">⭐ Vice Captain</span>'
+            : '<span class="pill-badge" style="background: var(--slate-100); color: var(--slate-700); border: 1px solid var(--slate-200);">🚣 Paddler</span>';
+
+          var card = document.createElement('div');
+          card.className = 'team-card';
+          card.onclick = function () { openTeamWorkspace(team.id); };
+          card.innerHTML =
+            '<div>' +
+              '<div class="flex items-start justify-between" style="gap: 8px; margin-bottom: 10px;">' +
+                '<h4 style="font-weight: 800; font-size: 14px; color: var(--slate-900);">' + escapeHtml(team.name) + '</h4>' +
+                roleBadge +
+              '</div>' +
+              '<div class="font-mono" style="font-size: 11px; color: var(--slate-500); background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; padding: 5px 9px; display: inline-block; margin-bottom: 12px;">' +
+                'Invite Code: <strong style="color: var(--slate-800);">' + escapeHtml(team.inviteCode) + '</strong>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center justify-between" style="font-size: 12px; color: var(--slate-500); padding-top: 10px; border-top: 1px solid var(--slate-100);">' +
+              '<span><strong>' + memberCount + '/' + maxPaddlers + '</strong> paddlers • ' + sheetCount + ' sheet' + (sheetCount === 1 ? '' : 's') + '</span>' +
+              '<span style="font-weight: 800; color: var(--teal-600);">Open →</span>' +
+            '</div>';
+          grid.appendChild(card);
+        });
+      }
+
+      function syncMemberIntoAllTeamSheets(team, memberObj) {
+        if (!team || !memberObj || !Array.isArray(team.sheets)) return;
+        team.sheets.forEach(function (sheet) {
+          if (!Array.isArray(sheet.paddlers)) sheet.paddlers = [];
+          var exists = sheet.paddlers.some(function (p) {
+            return (p.uid && p.uid === memberObj.uid) ||
+              (p.uniqueId && memberObj.uniqueId && String(p.uniqueId) === String(memberObj.uniqueId)) ||
+              p.name.toLowerCase() === memberObj.name.toLowerCase();
+          });
+          if (!exists) {
+            sheet.paddlers.push({
+              id: 'p-' + memberObj.uid,
+              uid: memberObj.uid,
+              uniqueId: memberObj.uniqueId || '',
+              name: memberObj.name,
+              side: memberObj.side || 'Left'
+            });
+          }
+        });
+      }
+
+      window.handleCreateTeam = function (e) {
+        e.preventDefault();
+        if (!currentUser) return;
+        var teamName = document.getElementById('new-team-name').value.trim();
+        var maxPaddlers = parseInt(document.getElementById('new-team-max-paddlers').value, 10) || 22;
+        if (maxPaddlers < 2) maxPaddlers = 2;
+        if (!teamName) return;
+
+        var newTeamId = 'team-' + Date.now();
+        var inviteCode = generateInviteCode();
+
+        var membersObj = {};
+        membersObj[currentUser.uid] = {
+          uid: currentUser.uid,
+          uniqueId: currentUser.uniqueId,
+          name: currentUser.name,
+          email: currentUser.email || '',
+          role: 'creator',
+          joinedAt: new Date().toISOString()
+        };
+
+        var newTeam = {
+          id: newTeamId,
+          name: teamName,
+          inviteCode: inviteCode,
+          maxPaddlers: maxPaddlers,
+          creatorId: currentUser.uid,
+          creatorName: currentUser.name,
+          createdAt: new Date().toISOString(),
+          members: membersObj,
+          sheets: []
+        };
+
+        persistTeam(newTeam);
+        document.getElementById('new-team-name').value = '';
+        showToast('Registered "' + teamName + '" (Max: ' + maxPaddlers + ' paddlers)! Code: ' + inviteCode, '🏆');
+        openTeamWorkspace(newTeamId);
+      };
+
+      window.handleJoinTeam = function (e) {
+        e.preventDefault();
+        if (!currentUser) return;
+        var rawCode = document.getElementById('join-team-code').value.trim().toUpperCase();
+        if (!rawCode) return;
+
+        var targetTeam = allTeams.find(function (t) { return (t.inviteCode || '').toUpperCase() === rawCode; });
+        if (!targetTeam) {
+          showToast('Invalid Team Invite Code. Check with your Team Creator.', '❌');
+          return;
+        }
+
+        if (!targetTeam.members) targetTeam.members = {};
+        var currentMemberCount = Object.keys(targetTeam.members).length;
+        var maxLimit = targetTeam.maxPaddlers || 22;
+
+        if (!targetTeam.members[currentUser.uid]) {
+          if (currentMemberCount >= maxLimit) {
+            showToast('This team has reached its maximum capacity of ' + maxLimit + ' paddlers.', '🚫');
+            return;
+          }
+
+          var newMember = {
+            uid: currentUser.uid,
+            uniqueId: currentUser.uniqueId,
+            name: currentUser.name,
+            email: currentUser.email || '',
+            role: 'paddler',
+            joinedAt: new Date().toISOString()
+          };
+          targetTeam.members[currentUser.uid] = newMember;
+
+          // Automatically put the newly joined paddler into all existing attendance sheets
+          syncMemberIntoAllTeamSheets(targetTeam, newMember);
+
+          persistTeam(targetTeam);
+          showToast('Joined "' + targetTeam.name + '" & automatically added to team sheets!', '🚣');
+        } else {
+          syncMemberIntoAllTeamSheets(targetTeam, targetTeam.members[currentUser.uid]);
+          persistTeam(targetTeam);
+          showToast('Welcome back to "' + targetTeam.name + '"!', '👋');
+        }
+
+        document.getElementById('join-team-code').value = '';
+        openTeamWorkspace(targetTeam.id);
+      };
+
+      function openTeamWorkspace(teamId) {
+        activeTeamId = teamId;
+        var team = getActiveTeam();
+        if (!team) return;
+
+        activeSheetId = (team.sheets && team.sheets.length > 0) ? team.sheets[0].id : null;
+
+        document.getElementById('lobby-view').classList.add('hidden');
+        document.getElementById('kiosk-view').classList.add('hidden');
+        document.getElementById('workspace-view').classList.remove('hidden');
+
+        updateWorkspaceUI();
+      }
+
+      // =====================================================================
+      // 4. ROLE & PERMISSION HELPERS + CREATOR-ONLY ROLE ASSIGNMENT
+      // =====================================================================
+      function getActiveTeam() {
+        return allTeams.find(function (t) { return t.id === activeTeamId; }) || null;
+      }
+
+      function getActiveSheet() {
+        var team = getActiveTeam();
+        if (!team || !team.sheets || team.sheets.length === 0) return null;
+        return team.sheets.find(function (s) { return s.id === activeSheetId; }) || team.sheets[0];
+      }
+
+      function isTeamCreator(team) {
+        return Boolean(team && currentUser && team.creatorId === currentUser.uid);
+      }
+
+      function getMyRoleInTeam(team) {
+        if (!team || !currentUser) return 'paddler';
+        if (team.creatorId === currentUser.uid) return 'creator';
+        return (team.members && team.members[currentUser.uid] && team.members[currentUser.uid].role) || 'paddler';
+      }
+
+      // Creator, Captain, and Vice Captain share full administrative access across the attendance tracker
+      function hasAdminAccess(team) {
+        if (!team) return false;
+        var role = getMyRoleInTeam(team);
+        return isTeamCreator(team) || role === 'captain' || role === 'vice_captain';
+      }
+
+      function canManageSheets(team) {
+        return hasAdminAccess(team);
+      }
+
+      function canEditActiveGrid() {
+        var team = getActiveTeam();
+        var sheet = getActiveSheet();
+        if (!team || !sheet) return false;
+        return hasAdminAccess(team);
+      }
+
+      window.copyInviteCode = function () {
+        var team = getActiveTeam();
+        if (!team) return;
+        copyTextToClipboard(team.inviteCode);
+        showToast('Copied Invite Code: ' + team.inviteCode, '📋');
+      };
+
+      window.openMembersModal = function () {
+        var team = getActiveTeam();
+        if (!team) return;
+        var creator = isTeamCreator(team);
+        var admin = hasAdminAccess(team);
+        var members = Object.keys(team.members || {}).map(function (k) { return team.members[k]; });
+        var maxLimit = team.maxPaddlers || 22;
+
+        var noticeEl = document.getElementById('creator-role-notice');
+        if (creator) {
+          noticeEl.style.background = 'var(--amber-50)';
+          noticeEl.style.borderColor = 'var(--amber-200)';
+          noticeEl.style.color = 'var(--amber-800)';
+          noticeEl.innerHTML = '👑 <strong>You are the Team Creator.</strong> Only you can update member roles. <strong>Captain</strong> and <strong>Vice Captain</strong> have the same full sheet access as you.';
+        } else {
+          noticeEl.style.background = 'var(--slate-50)';
+          noticeEl.style.borderColor = 'var(--slate-200)';
+          noticeEl.style.color = 'var(--slate-600)';
+          noticeEl.innerHTML = '🔒 <strong>Role Policy:</strong> Only the Team Creator (<strong>' + escapeHtml(team.creatorName || 'Creator') + '</strong>) can change member roles.';
+        }
+
+        document.getElementById('modal-capacity-status').textContent = members.length + ' / ' + maxLimit;
+        document.getElementById('modal-max-paddlers-input').value = maxLimit;
+        document.getElementById('capacity-edit-controls').style.display = admin ? 'flex' : 'none';
+
+        var container = document.getElementById('members-list-container');
+        container.innerHTML = '';
+
+        members.forEach(function (member) {
+          var memberIsCreator = member.uid === team.creatorId;
+          var row = document.createElement('div');
+          row.style.cssText = 'padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--slate-100); background: #ffffff;';
+
+          var rightControlHTML = '';
+          if (memberIsCreator) {
+            rightControlHTML = '<span class="pill-badge" style="background: var(--amber-100); color: var(--amber-800); border: 1px solid var(--amber-200);">👑 Creator (Admin)</span>';
+          } else if (creator) {
+            rightControlHTML =
+              '<div class="flex items-center" style="gap: 6px;">' +
+                '<select onchange="changeMemberRole(\'' + member.uid + '\', this.value)" class="select-field" style="padding: 5px 8px; font-size: 12px; width: auto;">' +
+                  '<option value="paddler" ' + (member.role === 'paddler' ? 'selected' : '') + '>🚣 Paddler</option>' +
+                  '<option value="vice_captain" ' + (member.role === 'vice_captain' ? 'selected' : '') + '>⭐ Vice Captain</option>' +
+                  '<option value="captain" ' + (member.role === 'captain' ? 'selected' : '') + '>🧭 Captain</option>' +
+                '</select>' +
+                '<button type="button" onclick="removeTeamMember(\'' + member.uid + '\')" title="Remove member" style="color: var(--slate-400); padding: 4px 6px;">🗑</button>' +
+              '</div>';
+          } else {
+            var label = member.role === 'captain'
+              ? '🧭 Captain'
+              : member.role === 'vice_captain'
+              ? '⭐ Vice Captain'
+              : '🚣 Paddler';
+            rightControlHTML = '<span class="pill-badge" style="background: var(--slate-100); color: var(--slate-700); border: 1px solid var(--slate-200);">' + label + '</span>';
+          }
+
+          row.innerHTML =
+            '<div class="min-w-0">' +
+              '<div style="font-weight: 700; font-size: 12px; color: var(--slate-900); display: flex; align-items: center; gap: 6px;">' +
+                '<span class="font-mono" style="font-size: 11px; background: var(--slate-200); padding: 1px 6px; border-radius: 5px;">#' + escapeHtml(member.uniqueId || '00000') + '</span>' +
+                '<span>' + escapeHtml(member.name) + '</span>' +
+                (member.uid === currentUser.uid ? '<span style="font-size: 10px; color: var(--teal-600);">(You)</span>' : '') +
+              '</div>' +
+              '<div style="font-size: 11px; color: var(--slate-500); margin-top: 2px;">' + escapeHtml(member.email || 'Registered Member') + '</div>' +
+            '</div>' +
+            '<div class="shrink-0">' + rightControlHTML + '</div>';
+
+          container.appendChild(row);
+        });
+
+        openModal('members-modal');
+      };
+
+      window.updateTeamMaxPaddlers = function () {
+        var team = getActiveTeam();
+        if (!team || !hasAdminAccess(team)) return;
+        var newLimit = parseInt(document.getElementById('modal-max-paddlers-input').value, 10);
+        var currentCount = Object.keys(team.members || {}).length;
+        if (!newLimit || newLimit < currentCount) {
+          showToast('Limit cannot be lower than current joined members (' + currentCount + ').', '⚠️');
+          return;
+        }
+        team.maxPaddlers = newLimit;
+        persistTeam(team);
+        openMembersModal();
+        showToast('Updated team capacity limit to ' + newLimit + ' paddlers!', '✅');
+      };
+
+      window.changeMemberRole = function (targetUid, newRole) {
+        var team = getActiveTeam();
+        if (!team || !isTeamCreator(team)) {
+          showToast('Only the Team Creator can change roles.', '🔒');
+          return;
+        }
+        if (targetUid === team.creatorId) return;
+        if (team.members && team.members[targetUid]) {
+          team.members[targetUid].role = newRole;
+          persistTeam(team);
+          var roleDisplay = newRole === 'vice_captain' ? 'VICE CAPTAIN' : newRole.toUpperCase();
+          showToast('Updated role for ' + team.members[targetUid].name + ' to ' + roleDisplay, '✅');
+        }
+      };
+
+      window.removeTeamMember = function (targetUid) {
+        var team = getActiveTeam();
+        if (!team || !isTeamCreator(team)) return;
+        if (targetUid === team.creatorId) return;
+        if (team.members && team.members[targetUid]) {
+          var name = team.members[targetUid].name;
+          delete team.members[targetUid];
+          persistTeam(team);
+          openMembersModal();
+          showToast('Removed ' + name + ' from team', '🗑️');
+        }
+      };
+
+      // =====================================================================
+      // 5. DOCK QR CHECK-IN MODAL (BUILT-IN CANVAS MATRIX GENERATOR)
+      // =====================================================================
+      window.openQrModal = function () {
+        var team = getActiveTeam();
+        if (!team) return;
+        document.getElementById('qr-team-title').textContent = team.name;
+        document.getElementById('qr-invite-code-display').textContent = team.inviteCode;
+
+        var baseUrl = window.location.href.split('?')[0];
+        var checkInUrl = baseUrl + '?checkin=' + encodeURIComponent(team.inviteCode);
+        document.getElementById('qr-share-link-input').value = checkInUrl;
+
+        drawDockMatrixCode('dock-qr-canvas', team.inviteCode);
+        openModal('qr-modal');
+      };
+
+      function drawDockMatrixCode(canvasId, codeText) {
+        var canvas = document.getElementById(canvasId);
+        if (!canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext('2d');
+        var size = canvas.width;
+        var cells = 21;
+        var pad = 14;
+        var cellSize = (size - pad * 2) / cells;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = '#0b172a';
+
+        function drawFinder(ox, oy) {
+          ctx.fillRect(pad + ox * cellSize, pad + oy * cellSize, 7 * cellSize, 7 * cellSize);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(pad + (ox + 1) * cellSize, pad + (oy + 1) * cellSize, 5 * cellSize, 5 * cellSize);
+          ctx.fillStyle = '#0b172a';
+          ctx.fillRect(pad + (ox + 2) * cellSize, pad + (oy + 2) * cellSize, 3 * cellSize, 3 * cellSize);
+        }
+        drawFinder(0, 0);
+        drawFinder(cells - 7, 0);
+        drawFinder(0, cells - 7);
+
+        var seed = 0;
+        for (var i = 0; i < codeText.length; i++) {
+          seed = (seed * 31 + codeText.charCodeAt(i)) % 99991;
+        }
+
+        for (var r = 0; r < cells; r++) {
+          for (var c = 0; c < cells; c++) {
+            var inTopLeft = r < 8 && c < 8;
+            var inTopRight = r < 8 && c >= cells - 8;
+            var inBotLeft = r >= cells - 8 && c < 8;
+            if (inTopLeft || inTopRight || inBotLeft) continue;
+
+            seed = (seed * 1664525 + 1013904223) % 4294967296;
+            if ((seed & 1) === 1) {
+              ctx.fillStyle = (r === 10 || c === 10) ? '#0d9488' : '#0b172a';
+              ctx.fillRect(pad + c * cellSize, pad + r * cellSize, cellSize - 0.5, cellSize - 0.5);
+            }
+          }
+        }
+      }
+
+      window.copyDockCheckInLink = function () {
+        var val = document.getElementById('qr-share-link-input').value;
+        copyTextToClipboard(val);
+        showToast('Copied Dock Check-In Link!', '📲');
+      };
+
+      // =====================================================================
+      // 6. 20-SEATER DRAGON BOAT LINEUP PLANNER
+      // =====================================================================
+      window.openLineupModal = function () {
+        var sheet = getActiveSheet();
+        if (!sheet) {
+          showToast('Create a sheet first to plan your boat lineup.', '⚠️');
+          return;
+        }
+        var dateSelect = document.getElementById('lineup-date-select');
+        dateSelect.innerHTML = '';
+
+        var dates = sheet.dates || [];
+        if (dates.length === 0) {
+          dateSelect.innerHTML = '<option value="">No training dates scheduled yet</option>';
+        } else {
+          dates.forEach(function (d) {
+            var opt = document.createElement('option');
+            opt.value = d.iso;
+            opt.textContent = d.dayName + ', ' + d.monthShort + ' ' + d.dayNum;
+            dateSelect.appendChild(opt);
+          });
+        }
+
+        buildBoatSeatSelects();
+        renderLineupPlanner();
+        openModal('lineup-modal');
+      };
+
+      function buildBoatSeatSelects() {
+        var container = document.getElementById('boat-rows-container');
+        container.innerHTML = '';
+        for (var r = 1; r <= 10; r++) {
+          var rowDiv = document.createElement('div');
+          rowDiv.className = 'seat-row';
+          rowDiv.innerHTML =
+            '<select id="seat-L-' + r + '" onchange="updateLineupBalance()" class="seat-select"></select>' +
+            '<div class="text-center font-mono" style="font-size: 11px; font-weight: 800; color: #94a3b8;">' + r + '</div>' +
+            '<select id="seat-R-' + r + '" onchange="updateLineupBalance()" class="seat-select"></select>';
+          container.appendChild(rowDiv);
+        }
+      }
+
+      function getCheckedInPaddlersForDate(sheet, dateIso) {
+        if (!sheet || !dateIso) return [];
+        var paddlers = sheet.paddlers || [];
+        var attendance = sheet.attendance || {};
+        return paddlers.filter(function (p) {
+          var rec = getCellRecord(attendance[p.id] && attendance[p.id][dateIso]);
+          return rec.status === 'P' || rec.status === 'L';
+        }).map(function (p) {
+          var rec = getCellRecord(attendance[p.id][dateIso]);
+          return {
+            id: p.id,
+            uniqueId: p.uniqueId,
+            name: p.name,
+            side: p.side,
+            status: rec.status,
+            time: rec.time
+          };
+        });
+      }
+
+      window.renderLineupPlanner = function () {
+        var sheet = getActiveSheet();
+        var dateIso = document.getElementById('lineup-date-select').value;
+        var checkedIn = getCheckedInPaddlersForDate(sheet, dateIso);
+
+        document.getElementById('lineup-checkedin-count').textContent = checkedIn.length;
+        var benchEl = document.getElementById('lineup-bench-list');
+        benchEl.innerHTML = '';
+
+        if (checkedIn.length === 0) {
+          benchEl.innerHTML = '<div style="font-size: 12px; color: var(--slate-400); padding: 12px; text-align: center;">No paddlers marked Present or Late for this date yet.</div>';
+        } else {
+          checkedIn.forEach(function (p) {
+            var item = document.createElement('div');
+            item.style.cssText = 'background: #ffffff; border: 1px solid var(--slate-200); border-radius: 10px; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; font-size: 12px;';
+            item.innerHTML =
+              '<div><strong>' + escapeHtml(p.name) + '</strong> <span style="color: var(--slate-500); font-size: 11px;">(' + escapeHtml(p.side) + ')</span></div>' +
+              '<span class="pill-badge" style="background:' + (p.status === 'L' ? 'var(--amber-100)' : 'var(--emerald-100)') + '; color:' + (p.status === 'L' ? 'var(--amber-800)' : 'var(--emerald-700)') + ';">' +
+                (p.status === 'L' ? '⏰ Late' : '✓ In') + (p.time ? ' ' + escapeHtml(p.time) : '') +
+              '</span>';
+            benchEl.appendChild(item);
+          });
+        }
+
+        var optionsHtml = '<option value="">— Empty Seat —</option>';
+        checkedIn.forEach(function (p) {
+          optionsHtml += '<option value="' + p.id + '">' + escapeHtml(p.name) + ' (' + p.side[0] + ')</option>';
+        });
+
+        var allSelects = document.querySelectorAll('#lineup-modal .seat-select');
+        allSelects.forEach(function (sel) {
+          var prevVal = sel.value;
+          sel.innerHTML = optionsHtml;
+          sel.value = prevVal;
+        });
+
+        updateLineupBalance();
+      };
+
+      window.autoFillBoatLineup = function () {
+        var sheet = getActiveSheet();
+        var dateIso = document.getElementById('lineup-date-select').value;
+        var checkedIn = getCheckedInPaddlersForDate(sheet, dateIso);
+        if (checkedIn.length === 0) {
+          showToast('No checked-in paddlers available for this date.', '⚠️');
+          return;
+        }
+
+        clearBoatLineup();
+
+        var leftQueue = [];
+        var rightQueue = [];
+        var drummer = null;
+        var steerer = null;
+
+        checkedIn.forEach(function (p) {
+          if (p.side === 'Drummer' && !drummer) drummer = p;
+          else if (p.side === 'Steerer' && !steerer) steerer = p;
+          else if (p.side === 'Left') leftQueue.push(p);
+          else rightQueue.push(p);
+        });
+
+        if (drummer) document.getElementById('seat-drummer').value = drummer.id;
+        if (steerer) document.getElementById('seat-steerer').value = steerer.id;
+
+        for (var r = 1; r <= 10; r++) {
+          if (leftQueue[r - 1]) document.getElementById('seat-L-' + r).value = leftQueue[r - 1].id;
+          if (rightQueue[r - 1]) document.getElementById('seat-R-' + r).value = rightQueue[r - 1].id;
+        }
+
+        updateLineupBalance();
+        showToast('Auto-filled boat seats from checked-in crew!', '🚣');
+      };
+
+      window.clearBoatLineup = function () {
+        document.querySelectorAll('#lineup-modal .seat-select').forEach(function (sel) {
+          sel.value = '';
+        });
+        updateLineupBalance();
+      };
+
+      window.updateLineupBalance = function () {
+        var leftCount = 0;
+        var rightCount = 0;
+        for (var r = 1; r <= 10; r++) {
+          if (document.getElementById('seat-L-' + r).value) leftCount++;
+          if (document.getElementById('seat-R-' + r).value) rightCount++;
+        }
+        document.getElementById('lineup-balance-badge').textContent = 'Left: ' + leftCount + ' • Right: ' + rightCount;
+      };
+
+      // =====================================================================
+      // 7. WORKSPACE UI, SHEET TABS & SPREADSHEET RENDERING
+      // =====================================================================
+      function updateWorkspaceUI() {
+        var team = getActiveTeam();
+        if (!team) return;
+
+        if (!activeSheetId && team.sheets && team.sheets.length > 0) {
+          activeSheetId = team.sheets[0].id;
+        }
+
+        var sheet = getActiveSheet();
+        var myRole = getMyRoleInTeam(team);
+        var creator = isTeamCreator(team);
+        var admin = hasAdminAccess(team);
+        var sheetManager = canManageSheets(team);
+        var gridEditable = canEditActiveGrid();
+        var memberCount = Object.keys(team.members || {}).length;
+        var maxPaddlers = team.maxPaddlers || 22;
+
+        document.getElementById('header-team-name').textContent = team.name;
+        document.getElementById('header-invite-code').textContent = 'Code: ' + team.inviteCode;
+        if (currentUser) {
+          document.getElementById('header-my-unique-id').textContent = 'My ID: #' + currentUser.uniqueId;
+        }
+        document.getElementById('header-member-count').textContent = memberCount + '/' + maxPaddlers;
+        var roleLabel = creator
+          ? 'Creator'
+          : myRole === 'captain'
+          ? 'Captain'
+          : myRole === 'vice_captain'
+          ? 'Vice Captain'
+          : 'Paddler';
+        document.getElementById('header-my-role-pill').textContent = roleLabel;
+
+        var emptyState = document.getElementById('no-sheets-empty-state');
+        var tableEl = document.getElementById('attendance-table');
+        var emptyCreateBtn = document.getElementById('btn-empty-create-sheet');
+
+        if (!sheet) {
+          emptyState.classList.remove('hidden');
+          tableEl.classList.add('hidden');
+          document.getElementById('header-team-subtitle').textContent = 'No Sheets Yet';
+          document.getElementById('header-boat-meta').textContent = 'Create a sheet tab below';
+          emptyCreateBtn.style.display = sheetManager ? 'inline-flex' : 'none';
+        } else {
+          emptyState.classList.add('hidden');
+          tableEl.classList.remove('hidden');
+        }
+
+        var lockBadge = document.getElementById('sheet-lock-badge');
+        var lockBtnIcon = document.getElementById('lock-btn-icon');
+        var lockBtnText = document.getElementById('lock-btn-text');
+        if (sheet && sheet.locked) {
+          lockBadge.classList.remove('hidden');
+          lockBtnIcon.textContent = '🔒';
+          lockBtnText.textContent = 'Unlock Sheet';
+        } else {
+          lockBadge.classList.add('hidden');
+          lockBtnIcon.textContent = '🔓';
+          lockBtnText.textContent = 'Lock Sheet';
+        }
+
+        document.getElementById('btn-generate-schedule').style.display = gridEditable ? 'inline-flex' : 'none';
+        document.getElementById('btn-add-date').style.display = gridEditable ? 'inline-flex' : 'none';
+        document.getElementById('btn-add-paddler').style.display = gridEditable ? 'inline-flex' : 'none';
+        document.getElementById('btn-boat-lineup').style.display = sheet ? 'inline-flex' : 'none';
+        document.getElementById('btn-toggle-lock').style.display = (sheet && admin) ? 'inline-flex' : 'none';
+
+        var banner = document.getElementById('permission-banner');
+        if (!sheet) {
+          banner.style.background = 'var(--slate-200)';
+          banner.style.color = 'var(--slate-700)';
+          banner.textContent = 'Create a sheet to begin tracking attendance';
+        } else if (!admin) {
+          banner.style.background = 'var(--amber-100)';
+          banner.style.color = 'var(--amber-800)';
+          banner.innerHTML = '🔒 View-Only Grid — Use <strong>Paddler Check-In Terminal</strong> to log arrival time';
+        } else {
+          banner.style.background = 'var(--emerald-100)';
+          banner.style.color = 'var(--emerald-700)';
+          banner.innerHTML = creator
+            ? '👑 Team Creator — Full Admin Access'
+            : myRole === 'captain'
+            ? '🧭 Captain — Full Admin Access'
+            : '⭐ Vice Captain — Full Admin Access';
+        }
+
+        renderTabs();
+        renderSheet();
+      }
+
+      function renderTabs() {
+        var team = getActiveTeam();
+        var container = document.getElementById('sheet-tabs-container');
+        container.innerHTML = '';
+        if (!team) return;
+
+        var sheets = team.sheets || [];
+        var allowCreate = canManageSheets(team);
+        var allowDelete = hasAdminAccess(team);
+
+        if (allowCreate) {
+          var addTabBtn = document.createElement('button');
+          addTabBtn.type = 'button';
+          addTabBtn.className = 'sheet-tab';
+          addTabBtn.style.padding = '5px 10px';
+          addTabBtn.innerHTML = '<span style="color: var(--teal-600); font-weight: 800;">+</span> Create Sheet';
+          addTabBtn.onclick = function () { openNewSheetModal(); };
+          container.appendChild(addTabBtn);
+        }
+
+        sheets.forEach(function (sheet) {
+          var isActive = sheet.id === activeSheetId;
+          var tabWrapper = document.createElement('div');
+          tabWrapper.className = 'sheet-tab' + (isActive ? ' active' : '');
+
+          var tabBtn = document.createElement('button');
+          tabBtn.type = 'button';
+          tabBtn.style.cssText = 'padding: 5px 11px; display: flex; align-items: center; gap: 5px; font-weight: 700; color: inherit;';
+          tabBtn.innerHTML = (sheet.locked ? '<span>🔒</span>' : '') + '<span>' + escapeHtml(sheet.name) + '</span>';
+          tabBtn.onclick = function () {
+            activeSheetId = sheet.id;
+            updateWorkspaceUI();
+          };
+          tabWrapper.appendChild(tabBtn);
+
+          if (allowDelete) {
+            var delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.title = 'Delete sheet';
+            delBtn.style.cssText = 'padding: 0 7px 0 2px; color: var(--slate-400); font-weight: 800;';
+            delBtn.innerHTML = '&times;';
+            delBtn.onclick = function (e) {
+              e.stopPropagation();
+              deleteSheet(sheet.id);
+            };
+            tabWrapper.appendChild(delBtn);
+          }
+
+          container.appendChild(tabWrapper);
+        });
+      }
+
+      function getExcelColName(index) {
+        var name = '';
+        var n = index;
+        while (n >= 0) {
+          name = String.fromCharCode((n % 26) + 65) + name;
+          n = Math.floor(n / 26) - 1;
+        }
+        return name;
+      }
+
+      function getCellRecord(rawVal) {
+        if (!rawVal) return { status: '', time: '' };
+        if (typeof rawVal === 'string') return { status: rawVal, time: '' };
+        return { status: rawVal.status || '', time: rawVal.time || '' };
+      }
+
+      window.renderSheet = function () {
+        var sheet = getActiveSheet();
+        var thead = document.getElementById('table-head');
+        var tbody = document.getElementById('table-body');
+        thead.innerHTML = '';
+        tbody.innerHTML = '';
+        if (!sheet) return;
+
+        var dates = sheet.dates || [];
+        var paddlers = sheet.paddlers || [];
+        var attendance = sheet.attendance || {};
+
+        document.getElementById('header-team-subtitle').textContent = sheet.name;
+        document.getElementById('header-boat-meta').textContent = 'Boat Target: ' + sheet.capacity + ' Paddlers • ' + dates.length + ' Training Days';
+
+        var editable = canEditActiveGrid();
+        var searchQuery = (document.getElementById('search-input') ? document.getElementById('search-input').value : '').trim().toLowerCase();
+        var sideFilter = document.getElementById('side-filter') ? document.getElementById('side-filter').value : 'ALL';
+
+        var filteredPaddlers = paddlers.filter(function (p) {
+          var matchesName = p.name.toLowerCase().indexOf(searchQuery) !== -1 || String(p.uniqueId || '').indexOf(searchQuery) !== -1;
+          var matchesSide = sideFilter === 'ALL' || p.side === sideFilter;
+          return matchesName && matchesSide;
+        });
+
+        var headerRow = document.createElement('tr');
+        headerRow.style.background = 'var(--slate-100)';
+        headerRow.innerHTML =
+          '<th class="sticky-corner sticky-col-0 font-mono" style="width: 42px; min-width: 42px; background: var(--slate-200); padding: 8px 4px; text-align: center; font-size: 11px; color: var(--slate-500);">#</th>' +
+          '<th class="sticky-corner sticky-col-1 text-left" style="width: 180px; min-width: 180px; background: var(--slate-100); padding: 8px 10px; font-weight: 800; color: var(--slate-800);">' +
+            '<div class="font-mono" style="font-size: 9px; color: var(--slate-400); font-weight: 400;">COL A</div>' +
+            'Paddler (Unique ID)' +
+          '</th>' +
+          '<th class="sticky-corner sticky-col-2 text-center" style="width: 94px; min-width: 94px; background: var(--slate-100); padding: 8px 6px; font-weight: 800; color: var(--slate-800);">' +
+            '<div class="font-mono" style="font-size: 9px; color: var(--slate-400); font-weight: 400;">COL B</div>' +
+            'Seat / Side' +
+          '</th>' +
+          '<th class="sticky-corner sticky-col-3 text-center" style="width: 84px; min-width: 84px; background: var(--slate-100); padding: 8px 6px; font-weight: 800; color: var(--slate-800);">' +
+            '<div class="font-mono" style="font-size: 9px; color: var(--slate-400); font-weight: 400;">COL C</div>' +
+            'Attended' +
+          '</th>';
+
+        dates.forEach(function (d, idx) {
+          var isWeekend = d.dayName === 'Sat' || d.dayName === 'Sun';
+          var colLetter = getExcelColName(idx + 3);
+          var th = document.createElement('th');
+          th.className = 'sticky-header text-center';
+          th.style.cssText = 'min-width: 98px; width: 98px; padding: 6px 5px; position: relative; background:' + (isWeekend ? 'var(--sky-50)' : 'var(--slate-100)') + ';';
+
+          th.innerHTML =
+            '<div class="font-mono" style="font-size: 9px; color: var(--slate-400); font-weight: 400;">' + colLetter + '</div>' +
+            '<div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color:' + (isWeekend ? 'var(--teal-600)' : 'var(--slate-600)') + ';">' + escapeHtml(d.dayName) + '</div>' +
+            '<div style="font-size: 12px; font-weight: 800; color: var(--slate-900);">' + escapeHtml(d.monthShort + ' ' + d.dayNum) + '</div>' +
+            (d.callTime ? '<div class="font-mono" style="font-size: 9px; color: var(--slate-500);">Call ' + escapeHtml(formatTime12Hour(d.callTime)) + '</div>' : '') +
+            (d.label ? '<div style="font-size: 9px; font-weight: 700; background: var(--amber-200); color: var(--amber-800); border-radius: 4px; padding: 1px 4px; margin-top: 2px;">' + escapeHtml(d.label) + '</div>' : '');
+
+          if (editable) {
+            var delDateBtn = document.createElement('button');
+            delDateBtn.type = 'button';
+            delDateBtn.innerHTML = '×';
+            delDateBtn.title = 'Remove ' + d.dayName + ' ' + d.monthShort + ' ' + d.dayNum;
+            delDateBtn.style.cssText = 'position: absolute; top: 3px; right: 3px; width: 16px; height: 16px; border-radius: 999px; background: var(--rose-600); color: #ffffff; font-size: 10px; font-weight: 800; line-height: 1;';
+            delDateBtn.onclick = function () { removeDateColumn(d.iso); };
+            th.appendChild(delDateBtn);
+          }
+
+          headerRow.appendChild(th);
+        });
+        thead.appendChild(headerRow);
+
+        // SUMMARY HEADCOUNT ROW (COUNTS BOTH ON-TIME & LATE)
+        var summaryRow = document.createElement('tr');
+        summaryRow.style.cssText = 'background: var(--navy-900); color: #ffffff; font-weight: 700;';
+        summaryRow.innerHTML =
+          '<td class="sticky-col-0 font-mono" style="background: var(--navy-950); padding: 7px 4px; text-align: center; font-size: 10px; color: var(--slate-400);">∑</td>' +
+          '<td class="sticky-col-1 text-left" style="background: var(--navy-900); padding: 7px 10px; color: var(--teal-400);">Boat Headcount</td>' +
+          '<td class="sticky-col-2 text-center" style="background: var(--navy-900); padding: 7px 6px; font-size: 11px; color: #cbd5e1;">Target: ' + sheet.capacity + '</td>' +
+          '<td class="sticky-col-3 text-center font-mono" style="background: var(--navy-900); padding: 7px 6px; font-size: 11px; color: var(--teal-400);">' + paddlers.length + ' crew</td>';
+
+        dates.forEach(function (d) {
+          var onTimeCount = 0;
+          var lateCount = 0;
+          paddlers.forEach(function (p) {
+            var rec = getCellRecord(attendance[p.id] && attendance[p.id][d.iso]);
+            if (rec.status === 'P') onTimeCount++;
+            if (rec.status === 'L') lateCount++;
+          });
+          var totalActive = onTimeCount + lateCount;
+          var isFullBoat = totalActive >= sheet.capacity;
+
+          summaryRow.innerHTML +=
+            '<td style="padding: 6px 4px; text-align: center; background: var(--navy-900);">' +
+              '<div class="font-mono" style="display: inline-block; padding: 2px 6px; border-radius: 6px; font-size: 11px; background:' + (isFullBoat ? 'rgba(16,185,129,0.28)' : 'rgba(255,255,255,0.1)') + '; color:' + (isFullBoat ? '#6ee7b7' : '#e2e8f0') + ';">' +
+                totalActive + '/' + sheet.capacity +
+              '</div>' +
+              (lateCount > 0 ? '<div style="font-size: 9px; color: #fcd34d; margin-top: 2px;">' + lateCount + ' late</div>' : '') +
+            '</td>';
+        });
+        thead.appendChild(summaryRow);
+
+        // PADDLER ROWS
+        if (filteredPaddlers.length === 0) {
+          var emptyRow = document.createElement('tr');
+          emptyRow.innerHTML =
+            '<td colspan="' + (4 + dates.length) + '" style="padding: 48px 16px; text-align: center; color: var(--slate-400); font-size: 12px;">' +
+              'No paddlers checked in on this sheet yet. Paddlers can use the <strong>"Paddler Check-In Terminal"</strong> with their Unique ID, Name, and Arrival Time!' +
+            '</td>';
+          tbody.appendChild(emptyRow);
+          return;
+        }
+
+        filteredPaddlers.forEach(function (paddler, rIdx) {
+          var tr = document.createElement('tr');
+          tr.style.background = '#ffffff';
+
+          var pCount = 0;
+          dates.forEach(function (d) {
+            var st = getCellRecord(attendance[paddler.id] && attendance[paddler.id][d.iso]).status;
+            if (st === 'P' || st === 'L') pCount++;
+          });
+          var pct = dates.length > 0 ? Math.round((pCount / dates.length) * 100) : 0;
+
+          var tdIdx = document.createElement('td');
+          tdIdx.className = 'sticky-col-0 font-mono text-center';
+          tdIdx.style.cssText = 'background: var(--slate-50); padding: 7px 4px; font-size: 11px; color: var(--slate-400);';
+          tdIdx.textContent = rIdx + 1;
+          tr.appendChild(tdIdx);
+
+          var tdName = document.createElement('td');
+          tdName.className = 'sticky-col-1';
+          tdName.style.cssText = 'background: #ffffff; padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 4px;';
+          tdName.innerHTML =
+            '<div class="min-w-0">' +
+              '<div class="truncate" style="font-size: 12px; font-weight: 700; color: var(--slate-900);">' + escapeHtml(paddler.name) + '</div>' +
+              (paddler.uniqueId ? '<div class="font-mono" style="font-size: 10px; color: var(--teal-600); font-weight: 700;">ID: #' + escapeHtml(paddler.uniqueId) + '</div>' : '') +
+            '</div>';
+
+          if (editable) {
+            var removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.innerHTML = '🗑';
+            removeBtn.title = 'Remove ' + paddler.name;
+            removeBtn.style.cssText = 'color: var(--slate-400); font-size: 12px; padding: 2px 4px;';
+            removeBtn.onclick = function () { removePaddler(paddler.id); };
+            tdName.appendChild(removeBtn);
+          }
+          tr.appendChild(tdName);
+
+          var tdSide = document.createElement('td');
+          tdSide.className = 'sticky-col-2 text-center';
+          tdSide.style.cssText = 'background: #ffffff; padding: 6px 6px;';
+          if (editable) {
+            var select = document.createElement('select');
+            select.style.cssText = 'font-size: 11px; font-weight: 700; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--slate-300); background: var(--slate-50);';
+            ['Left', 'Right', 'Drummer', 'Steerer'].forEach(function (s) {
+              var opt = document.createElement('option');
+              opt.value = s;
+              opt.textContent = s;
+              if (paddler.side === s) opt.selected = true;
+              select.appendChild(opt);
+            });
+            select.onchange = function (e) {
+              paddler.side = e.target.value;
+              persistTeam(getActiveTeam());
+            };
+            tdSide.appendChild(select);
+          } else {
+            tdSide.innerHTML = '<span style="display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--slate-100); border: 1px solid var(--slate-200);">' + escapeHtml(paddler.side) + '</span>';
+          }
+          tr.appendChild(tdSide);
+
+          var tdTotal = document.createElement('td');
+          tdTotal.className = 'sticky-col-3 text-center font-mono';
+          tdTotal.style.cssText = 'background: #ffffff; padding: 6px 4px; font-size: 11px;';
+          tdTotal.innerHTML = '<strong>' + pCount + '</strong><span style="color: var(--slate-400);">/' + dates.length + '</span> <span style="font-size: 10px; color: var(--teal-600); font-weight: 700;">(' + pct + '%)</span>';
+          tr.appendChild(tdTotal);
+
+          dates.forEach(function (d, cIdx) {
+            var rec = getCellRecord(attendance[paddler.id] && attendance[paddler.id][d.iso]);
+            var colLetter = getExcelColName(cIdx + 3);
+            var cellRef = colLetter + (rIdx + 1);
+
+            var td = document.createElement('td');
+            td.style.cssText = 'padding: 4px; text-align: center; vertical-align: middle; cursor:' + (editable ? 'pointer' : 'not-allowed') + ';';
+            td.innerHTML = renderStatusBadge(rec);
+
+            td.onclick = function () {
+              document.getElementById('formula-cell-ref').textContent = cellRef;
+              var statusText = rec.status === 'P'
+                ? 'Present' + (rec.time ? ' (Arrived ' + rec.time + ')' : '')
+                : rec.status === 'L'
+                ? 'Late' + (rec.time ? ' (Arrived ' + rec.time + ')' : '')
+                : rec.status === 'T'
+                ? 'Tentative'
+                : rec.status === 'A'
+                ? 'Absent'
+                : 'Unmarked';
+              document.getElementById('formula-bar-text').textContent =
+                paddler.name + (paddler.uniqueId ? ' [#' + paddler.uniqueId + ']' : '') + ' (' + paddler.side + ') — ' + d.dayName + ', ' + d.monthShort + ' ' + d.dayNum + ': ' + statusText;
+
+              document.querySelectorAll('.cell-active').forEach(function (el) { el.classList.remove('cell-active'); });
+              td.classList.add('cell-active');
+
+              if (!editable) {
+                showToast('View-Only: Paddlers log attendance via the Paddler Check-In Terminal.', '🔒');
+                return;
+              }
+
+              var nextIdx = (STATUS_CYCLE.indexOf(rec.status) + 1) % STATUS_CYCLE.length;
+              var nextStatus = STATUS_CYCLE[nextIdx];
+              if (!sheet.attendance) sheet.attendance = {};
+              if (!sheet.attendance[paddler.id]) sheet.attendance[paddler.id] = {};
+              sheet.attendance[paddler.id][d.iso] = nextStatus
+                ? { status: nextStatus, time: (nextStatus === 'P' || nextStatus === 'L') ? rec.time : '' }
+                : '';
+
+              persistTeam(getActiveTeam());
+            };
+
+            tr.appendChild(td);
+          });
+
+          tbody.appendChild(tr);
+        });
+      };
+
+      function renderStatusBadge(rec) {
+        var status = rec.status;
+        if (status === 'P') {
+          return (
+            '<div class="badge-present">' +
+              '<span>✓ In</span>' +
+              (rec.time ? '<span class="font-mono" style="font-size: 9px; font-weight: 800;">' + escapeHtml(rec.time) + '</span>' : '') +
+            '</div>'
+          );
+        }
+        if (status === 'L') {
+          return (
+            '<div class="badge-late">' +
+              '<span>⏰ Late</span>' +
+              (rec.time ? '<span class="font-mono" style="font-size: 9px; font-weight: 800;">' + escapeHtml(rec.time) + '</span>' : '') +
+            '</div>'
+          );
+        }
+        if (status === 'T') {
+          return '<div class="badge-maybe">? Maybe</div>';
+        }
+        if (status === 'A') {
+          return '<div class="badge-absent">✕ Out</div>';
+        }
+        return '<div style="color: var(--slate-300); padding: 4px 0;">—</div>';
+      }
+
+      // =====================================================================
+      // 8. SMART MONTHLY SCHEDULE GENERATOR & SHEET ACTIONS
+      // =====================================================================
+      function computeMatchingDates(year, monthIndex, weekdaySet, callTime) {
+        var results = [];
+        var daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+        for (var day = 1; day <= daysInMonth; day++) {
+          var dateObj = new Date(year, monthIndex, day);
+          var dow = dateObj.getDay();
+          if (weekdaySet[dow]) {
+            var iso = year + '-' + String(monthIndex + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+            results.push({
+              iso: iso,
+              dayName: DAY_NAMES[dow],
+              monthShort: MONTH_NAMES[monthIndex],
+              dayNum: day,
+              callTime: callTime || '06:00',
+              label: ''
+            });
+          }
+        }
+        return results;
+      }
+
+      window.openScheduleModal = function () {
+        if (!canEditActiveGrid()) return;
+        previewScheduleDates();
+        openModal('schedule-modal');
+      };
+
+      window.previewScheduleDates = function () {
+        var monthIdx = parseInt(document.getElementById('sched-month').value, 10);
+        var year = parseInt(document.getElementById('sched-year').value, 10) || 2026;
+        var weekdaySet = {};
+        document.querySelectorAll('.sched-day:checked').forEach(function (cb) {
+          weekdaySet[parseInt(cb.value, 10)] = true;
+        });
+
+        var matched = computeMatchingDates(year, monthIdx, weekdaySet);
+        document.getElementById('sched-preview-count').textContent = matched.length + ' training date' + (matched.length === 1 ? '' : 's');
+
+        var pillsEl = document.getElementById('sched-preview-pills');
+        pillsEl.innerHTML = '';
+        if (matched.length === 0) {
+          pillsEl.innerHTML = '<span style="font-size: 12px; color: var(--rose-600);">Select at least one day of the week.</span>';
+          return;
+        }
+        matched.forEach(function (d) {
+          var pill = document.createElement('span');
+          pill.style.cssText = 'padding: 2px 7px; border-radius: 6px; background: #ffffff; border: 1px solid var(--slate-200); font-size: 11px; font-weight: 600;';
+          pill.textContent = d.dayName + ', ' + d.monthShort + ' ' + d.dayNum;
+          pillsEl.appendChild(pill);
+        });
+      };
+
+      window.handleGenerateSchedule = function (e) {
+        e.preventDefault();
+        if (!canEditActiveGrid()) return;
+        var sheet = getActiveSheet();
+        if (!sheet) return;
+
+        var monthIdx = parseInt(document.getElementById('sched-month').value, 10);
+        var year = parseInt(document.getElementById('sched-year').value, 10) || 2026;
+        var callTime = document.getElementById('sched-calltime').value || '06:00';
+        var mode = document.getElementById('sched-mode').value;
+        var weekdaySet = {};
+        document.querySelectorAll('.sched-day:checked').forEach(function (cb) {
+          weekdaySet[parseInt(cb.value, 10)] = true;
+        });
+
+        var generated = computeMatchingDates(year, monthIdx, weekdaySet, callTime);
+        if (generated.length === 0) {
+          showToast('Please select at least one day of the week.', '⚠️');
+          return;
+        }
+
+        if (mode === 'replace') {
+          sheet.dates = generated;
+        } else {
+          var existingIsos = {};
+          (sheet.dates || []).forEach(function (d) { existingIsos[d.iso] = true; });
+          generated.forEach(function (d) {
+            if (!existingIsos[d.iso]) sheet.dates.push(d);
+          });
+          sheet.dates.sort(function (a, b) { return a.iso.localeCompare(b.iso); });
+        }
+
+        persistTeam(getActiveTeam());
+        closeModal('schedule-modal');
+        showToast('Populated ' + generated.length + ' training dates (Call Time: ' + formatTime12Hour(callTime) + ')!', '📅');
+      };
+
+      window.openAddDateModal = function () {
+        if (!canEditActiveGrid()) return;
+        openModal('adddate-modal');
+      };
+
+      window.handleAddSingleDate = function (e) {
+        e.preventDefault();
+        if (!canEditActiveGrid()) return;
+        var sheet = getActiveSheet();
+        if (!sheet) return;
+
+        var isoVal = document.getElementById('single-date-input').value;
+        var callTime = document.getElementById('single-date-calltime').value || '06:00';
+        var labelVal = document.getElementById('single-date-label').value.trim();
+        if (!isoVal) return;
+
+        var parts = isoVal.split('-').map(Number);
+        var dateObj = new Date(parts[0], parts[1] - 1, parts[2]);
+        var newCol = {
+          iso: isoVal,
+          dayName: DAY_NAMES[dateObj.getDay()],
+          monthShort: MONTH_NAMES[parts[1] - 1],
+          dayNum: parts[2],
+          callTime: callTime,
+          label: labelVal
+        };
+
+        if (!sheet.dates) sheet.dates = [];
+        var existingIdx = sheet.dates.findIndex(function (d) { return d.iso === isoVal; });
+        if (existingIdx >= 0) {
+          sheet.dates[existingIdx] = newCol;
+        } else {
+          sheet.dates.push(newCol);
+          sheet.dates.sort(function (a, b) { return a.iso.localeCompare(b.iso); });
+        }
+
+        persistTeam(getActiveTeam());
+        document.getElementById('single-date-label').value = '';
+        closeModal('adddate-modal');
+        showToast('Added ' + newCol.dayName + ', ' + newCol.monthShort + ' ' + newCol.dayNum, '📅');
+      };
+
+      function removeDateColumn(iso) {
+        if (!canEditActiveGrid()) return;
+        var sheet = getActiveSheet();
+        if (!sheet) return;
+        sheet.dates = (sheet.dates || []).filter(function (d) { return d.iso !== iso; });
+        persistTeam(getActiveTeam());
+        showToast('Removed date column', '🗑️');
+      }
+
+      window.openAddPaddlerModal = function () {
+        if (!canEditActiveGrid()) return;
+        openModal('addpaddler-modal');
+      };
+
+      window.handleAddPaddlerRow = function (e) {
+        e.preventDefault();
+        if (!canEditActiveGrid()) return;
+        var sheet = getActiveSheet();
+        if (!sheet) return;
+
+        var uniqueId = document.getElementById('new-paddler-uid').value.trim().replace(/^#/, '');
+        var name = document.getElementById('new-paddler-name').value.trim();
+        var side = document.getElementById('new-paddler-side').value;
+        if (!name) return;
+
+        if (!sheet.paddlers) sheet.paddlers = [];
+        sheet.paddlers.push({
+          id: 'p-' + Date.now(),
+          uniqueId: uniqueId,
+          name: name,
+          side: side
+        });
+
+        persistTeam(getActiveTeam());
+        document.getElementById('new-paddler-uid').value = '';
+        document.getElementById('new-paddler-name').value = '';
+        closeModal('addpaddler-modal');
+        showToast('Added ' + name + ' (' + side + ')', '🚣');
+      };
+
+      function removePaddler(paddlerId) {
+        if (!canEditActiveGrid()) return;
+        var sheet = getActiveSheet();
+        if (!sheet) return;
+        sheet.paddlers = (sheet.paddlers || []).filter(function (p) { return p.id !== paddlerId; });
+        if (sheet.attendance) delete sheet.attendance[paddlerId];
+        persistTeam(getActiveTeam());
+        showToast('Paddler removed from sheet', '🗑️');
+      }
+
+      window.openNewSheetModal = function () {
+        var team = getActiveTeam();
+        if (!canManageSheets(team)) return;
+        document.getElementById('newsheet-name').value = '';
+        openModal('newsheet-modal');
+      };
+
+      window.handleCreateNewSheet = function (e) {
+        e.preventDefault();
+        var team = getActiveTeam();
+        if (!canManageSheets(team)) return;
+
+        var name = document.getElementById('newsheet-name').value.trim();
+        var capacity = parseInt(document.getElementById('newsheet-capacity').value, 10) || (team.maxPaddlers || 20);
+        var rosterMode = document.getElementById('newsheet-roster-copy').value;
+        if (!name) return;
+
+        var currentSheet = getActiveSheet();
+        var initialPaddlers = [];
+        if (rosterMode === 'team') {
+          var teamMembers = Object.keys(team.members || {}).map(function (k) { return team.members[k]; });
+          initialPaddlers = teamMembers.map(function (m) {
+            return {
+              id: 'p-' + m.uid,
+              uid: m.uid,
+              uniqueId: m.uniqueId || '',
+              name: m.name,
+              side: m.side || 'Left'
+            };
+          });
+        } else if (rosterMode === 'copy' && currentSheet && currentSheet.paddlers) {
+          initialPaddlers = currentSheet.paddlers.map(function (p, idx) {
+            return {
+              id: 'p-' + Date.now() + '-' + idx,
+              uid: p.uid || '',
+              uniqueId: p.uniqueId || '',
+              name: p.name,
+              side: p.side
+            };
+          });
+        }
+
+        var newSheet = {
+          id: 'sheet-' + Date.now(),
+          name: name,
+          capacity: capacity,
+          locked: false,
+          dates: [],
+          paddlers: initialPaddlers,
+          attendance: {}
+        };
+
+        if (!team.sheets) team.sheets = [];
+        team.sheets.push(newSheet);
+        activeSheetId = newSheet.id;
+        persistTeam(team);
+        closeModal('newsheet-modal');
+        showToast('Created sheet "' + name + '" with ' + initialPaddlers.length + ' team paddler(s)', '📄');
+      };
+
+      function deleteSheet(sheetId) {
+        var team = getActiveTeam();
+        if (!team || !hasAdminAccess(team)) return;
+        team.sheets = (team.sheets || []).filter(function (s) { return s.id !== sheetId; });
+        if (activeSheetId === sheetId) {
+          activeSheetId = team.sheets.length > 0 ? team.sheets[0].id : null;
+        }
+        persistTeam(team);
+        showToast('Deleted sheet tab', '🗑️');
+      }
+
+      window.toggleSheetLock = function () {
+        var team = getActiveTeam();
+        var sheet = getActiveSheet();
+        if (!team || !sheet || !hasAdminAccess(team)) return;
+        sheet.locked = !sheet.locked;
+        persistTeam(team);
+        showToast(sheet.locked ? 'Sheet locked (Paddlers read-only)' : 'Sheet unlocked', sheet.locked ? '🔒' : '🔓');
+      };
+
+      window.exportToCSV = function () {
+        var sheet = getActiveSheet();
+        if (!sheet) return;
+        var dates = sheet.dates || [];
+        var paddlers = sheet.paddlers || [];
+        var headers = ['Unique ID', 'Paddler Name', 'Side', 'Attended'].concat(
+          dates.map(function (d) { return d.dayName + ' ' + d.monthShort + ' ' + d.dayNum; })
+        );
+        var rows = [headers.join(',')];
+
+        paddlers.forEach(function (p) {
+          var count = 0;
+          var statuses = dates.map(function (d) {
+            var rec = getCellRecord(sheet.attendance && sheet.attendance[p.id] && sheet.attendance[p.id][d.iso]);
+            if (rec.status === 'P' || rec.status === 'L') count++;
+            return rec.status === 'P'
+              ? 'Present' + (rec.time ? ' (' + rec.time + ')' : '')
+              : rec.status === 'L'
+              ? 'Late' + (rec.time ? ' (' + rec.time + ')' : '')
+              : rec.status === 'T'
+              ? 'Tentative'
+              : rec.status === 'A'
+              ? 'Absent'
+              : '';
+          });
+          rows.push([p.uniqueId || '', '"' + p.name.replace(/"/g, '""') + '"', p.side, count + '/' + dates.length].concat(statuses).join(','));
+        });
+
+        var blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = sheet.name.replace(/[^a-z0-9]/gi, '_').toLowerCase() + '_attendance.csv';
+        link.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported attendance CSV!', '📥');
+      };
+
+      // =====================================================================
+      // 9. MODAL, TOAST & SESSION BOOTSTRAP
+      // =====================================================================
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      window.openModal = function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+      };
+
+      window.closeModal = function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('hidden');
+      };
+
+      var toastTimer = null;
+      window.showToast = function (msg, icon) {
+        var toast = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        document.getElementById('toast-icon').textContent = icon || '✅';
+        toast.classList.remove('toast-hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.add('toast-hidden');
+        }, 3200);
+      };
+
+      // Bootstrap store, cloud sync, session, and ?checkin=TEAMCODE URL parameter
+      loadCloudConfig();
+      var initialStore = getStore();
+      allTeams = initialStore.teams || [];
+      if (initialStore.sessionUid && initialStore.users && initialStore.users[initialStore.sessionUid]) {
+        onUserLoggedIn(initialStore.users[initialStore.sessionUid]);
+      }
+
+      var searchParams = new URLSearchParams(window.location.search || '');
+      var checkInCodeParam = searchParams.get('checkin');
+      if (checkInCodeParam) {
+        openKioskPortal(currentUser ? 'lobby' : 'auth', checkInCodeParam);
+      }
+
+      // Register Service Worker for Android/iOS Home Screen Installation
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
