@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PaddlersAttendanceTracker — Team &amp; Crew Attendance Platform</title>
+  <title>PaddlersTracker — Attendance &amp; Membership Monitoring</title>
   <!-- PWA Home Screen & Mobile App Support -->
   <meta name="theme-color" content="#0b172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -598,6 +598,70 @@
       .hide-mobile { display: none !important; }
       .topbar { padding: 8px 12px; }
     }
+
+    /* ===================================================================== */
+    /* INTERACTIVE ICONS, PROFILES & MEMBERSHIP MONITORING CARDS             */
+    /* ===================================================================== */
+    .btn .i-icon, .pill-badge .i-icon, .brand-icon svg, .interactive-icon {
+      display: inline-block;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+    }
+    .btn:hover .i-icon, .pill-badge:hover .i-icon, button:hover .interactive-icon {
+      transform: scale(1.22) rotate(-5deg);
+    }
+    .btn:active .i-icon, button:active .interactive-icon {
+      transform: scale(0.92);
+    }
+    .avatar-circle {
+      width: 36px; height: 36px; border-radius: 999px;
+      object-fit: cover; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--teal-500), var(--sky-600));
+      color: #ffffff; display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px; border: 2px solid var(--slate-200);
+    }
+    .avatar-circle.sm { width: 28px; height: 28px; font-size: 11px; border-width: 1px; }
+    .avatar-circle.lg { width: 88px; height: 88px; font-size: 32px; border-width: 3px; border-color: var(--teal-400); }
+    .member-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .membership-card {
+      border-radius: 16px;
+      padding: 16px;
+      border: 2px solid var(--mc-accent, #0d9488);
+      background: var(--mc-bg, #ffffff);
+      color: var(--mc-text, #0f172a);
+      box-shadow: var(--shadow-md);
+      display: flex; flex-direction: column; gap: 8px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .membership-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-xl); }
+    .membership-card-header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      padding-bottom: 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+    }
+    .membership-row { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+    .membership-label { opacity: 0.72; font-weight: 600; }
+    .membership-val { font-weight: 700; text-align: right; }
+    .swatch-btn {
+      width: 26px; height: 26px; border-radius: 8px; border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.25); cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .swatch-btn:hover { transform: scale(1.15); }
+    .textarea-field {
+      width: 100%; padding: 9px 12px; border-radius: var(--radius-lg);
+      border: 1px solid var(--slate-300); background: #ffffff;
+      color: var(--slate-900); font-size: 13px; font-family: inherit;
+    }
+    .textarea-field:focus {
+      outline: none; border-color: var(--teal-500);
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.18);
+    }
+    .modal-box.xl { max-width: 1040px; max-height: 92vh; display: flex; flex-direction: column; }
+    .modal-box.xl .modal-body { overflow-y: auto; }
+
   </style>
 </head>
 <body>
@@ -631,8 +695,8 @@
                 <path d="M3 26c2.5 0 2.5-1.3 5-1.3s2.5 1.3 5 1.3 2.5-1.3 5-1.3 2.5 1.3 5 1.3 2.5-1.3 6-1.3"/>
               </svg>
             </div>
-            <h1 style="font-size: 19px; font-weight: 800; letter-spacing: -0.02em;">PaddlersAttendance<span style="color: var(--teal-400);">Tracker</span></h1>
-            <p style="font-size: 12px; color: #cbd5e1; margin-top: 4px;">Sign in to get your 5-digit Unique Paddler ID &amp; manage crew sheets</p>
+            <h1 style="font-size: 19px; font-weight: 800; letter-spacing: -0.02em;">Paddlers<span style="color: var(--teal-400);">Tracker</span></h1>
+            <p style="font-size: 12px; color: #cbd5e1; margin-top: 4px; font-weight: 600;">Team platform for Attendance and Membership monitoring</p><p style="font-size: 11px; color: #94a3b8; margin-top: 2px;">Sign in to get your 5-digit Unique Paddler ID &amp; manage crew sheets</p>
             <div style="margin-top: 10px;">
               <button type="button" onclick="openCloudModal()" id="auth-cloud-pill" class="pill-badge" style="background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.4);">
                 🟢 Live Cloud Sync
@@ -699,7 +763,7 @@
           </svg>
         </div>
         <div>
-          <div style="font-weight: 800; font-size: 15px;">PaddlersAttendance<span style="color: var(--teal-400);">Tracker</span></div>
+          <div style="font-weight: 800; font-size: 15px;">Paddlers<span style="color: var(--teal-400);">Tracker</span></div>
           <div style="font-size: 11px; color: var(--teal-400); font-weight: 600;">Independent Self Check-In Terminal</div>
         </div>
       </div>
@@ -810,13 +874,14 @@
             <path d="M3 26c2.5 0 2.5-1.3 5-1.3s2.5 1.3 5 1.3 2.5-1.3 5-1.3 2.5 1.3 5 1.3 2.5-1.3 6-1.3"/>
           </svg>
         </div>
-        <span style="font-weight: 800; font-size: 16px;">PaddlersAttendance<span style="color: var(--teal-400);">Tracker</span></span>
+        <span style="font-weight: 800; font-size: 16px;">Paddlers<span style="color: var(--teal-400);">Tracker</span></span>
       </div>
 
       <div class="flex items-center flex-wrap" style="gap: 8px;">
         <button type="button" onclick="openCloudModal()" id="lobby-cloud-pill" class="pill-badge" style="background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.4);">
           🟢 Live Cloud Sync
         </button>
+        <button type="button" onclick="openMyProfileModal()" class="btn" style="background: rgba(168, 85, 247, 0.2); color: #e9d5ff; border: 1px solid rgba(216, 180, 254, 0.4);"><span class="interactive-icon">👤</span> My Profile</button>
         <button type="button" onclick="openKioskPortal('lobby')" class="btn" style="background: rgba(20, 184, 166, 0.2); color: var(--teal-400); border: 1px solid rgba(45, 212, 191, 0.4);">
           ⏱️ Self Check-In Terminal
         </button>
@@ -899,7 +964,7 @@
         </button>
         <div>
           <div class="flex items-center flex-wrap" style="gap: 6px;">
-            <span style="font-weight: 800; font-size: 16px;">PaddlersAttendance<span style="color: var(--teal-400);">Tracker</span></span>
+            <span style="font-weight: 800; font-size: 16px;">Paddlers<span style="color: var(--teal-400);">Tracker</span></span>
             <button type="button" onclick="returnToLobby()" class="pill-badge" style="background: rgba(255,255,255,0.12); color: #99f6e4;">
               <span id="header-team-name">Team Name</span> ▾
             </button>
@@ -923,6 +988,8 @@
       </div>
 
       <div class="flex items-center flex-wrap" style="gap: 8px;">
+        <button type="button" onclick="openMyProfileModal()" class="btn" style="background: rgba(168, 85, 247, 0.2); color: #e9d5ff; border: 1px solid rgba(216, 180, 254, 0.4);"><span class="interactive-icon">👤</span> My Profile</button>
+        <button type="button" id="btn-membership-header" onclick="openMembershipModal()" class="btn hidden" style="background: rgba(245, 158, 11, 0.22); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.45);"><span class="interactive-icon">💳</span> Membership</button>
         <button type="button" onclick="openQrModal()" class="btn" style="background: var(--navy-950); color: #e2e8f0; border: 1px solid var(--slate-700);">
           📲 Dock QR
         </button>
@@ -958,6 +1025,8 @@
         <button type="button" id="btn-boat-lineup" onclick="openLineupModal()" class="btn btn-soft-teal">
           🚣 Boat Lineup (20-Seater)
         </button>
+
+        <button type="button" id="btn-membership-toolbar" onclick="openMembershipModal()" class="btn hidden" style="background: var(--purple-50); color: var(--purple-700); border: 1px solid #e9d5ff;"><span class="interactive-icon">💳</span> Membership Monitoring</button>
 
         <button type="button" id="btn-toggle-lock" onclick="toggleSheetLock()" class="btn btn-soft-amber">
           <span id="lock-btn-icon">🔓</span>
@@ -1383,6 +1452,170 @@
     </div>
   </div>
 
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: MEMBERSHIP MONITORING (CREATOR ONLY + CUSTOMIZABLE CARDS)      -->
+  <!-- ===================================================================== -->
+  <div id="membership-modal" class="modal-backdrop hidden">
+    <div class="modal-box xl">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size: 15px; font-weight: 800;"><span class="interactive-icon">💳</span> Membership Monitoring (Creator Only)</h2>
+          <p style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">Private to this team — only the Team Creator can view, add, edit, or customize card appearance.</p>
+        </div>
+        <button type="button" onclick="closeModal('membership-modal')" style="color: var(--slate-400); font-size: 22px;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="flex items-center justify-between flex-wrap" style="gap: 10px; background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 14px; padding: 12px 14px;">
+          <div class="flex items-center flex-wrap" style="gap: 12px; font-size: 12px;">
+            <span>Total Members: <strong id="mm-total-count">0</strong></span>
+            <span style="color: var(--emerald-700);">Total Paid: <strong id="mm-total-paid">₱0</strong></span>
+            <span style="color: var(--rose-700);">Unsettled: <strong id="mm-total-unsettled">₱0</strong></span>
+          </div>
+          <div class="flex items-center flex-wrap" style="gap: 8px;">
+            <button type="button" onclick="toggleMembershipStylePanel()" class="btn" style="background: var(--purple-50); color: var(--purple-700); border: 1px solid #e9d5ff;">
+              <span class="interactive-icon">🎨</span> Customize Card Look
+            </button>
+            <button type="button" onclick="openMembershipFormModal()" class="btn btn-teal">
+              <span class="interactive-icon">➕</span> Add Member Card
+            </button>
+          </div>
+        </div>
+
+        <div id="mm-style-panel" class="hidden" style="background: #ffffff; border: 1px solid var(--slate-200); border-radius: 14px; padding: 14px;">
+          <div style="font-size: 12px; font-weight: 800; color: var(--slate-800); margin-bottom: 10px;">Customize Membership Card Appearance</div>
+          <div class="flex items-center flex-wrap" style="gap: 14px;">
+            <div class="flex items-center" style="gap: 6px;">
+              <span style="font-size: 11px; font-weight: 700; color: var(--slate-600);">Presets:</span>
+              <button type="button" class="swatch-btn" title="Ocean Teal" style="background: linear-gradient(135deg,#0f172a,#0d9488);" onclick="applyCardPreset('#0f172a','#2dd4bf','#f8fafc')"></button>
+              <button type="button" class="swatch-btn" title="Clean White" style="background: linear-gradient(135deg,#ffffff,#0d9488);" onclick="applyCardPreset('#ffffff','#0d9488','#0f172a')"></button>
+              <button type="button" class="swatch-btn" title="Midnight Gold" style="background: linear-gradient(135deg,#111827,#f59e0b);" onclick="applyCardPreset('#111827','#f59e0b','#fefce8')"></button>
+              <button type="button" class="swatch-btn" title="Crimson Tide" style="background: linear-gradient(135deg,#4c0519,#fb7185);" onclick="applyCardPreset('#4c0519','#fb7185','#fff1f2')"></button>
+              <button type="button" class="swatch-btn" title="Emerald Crew" style="background: linear-gradient(135deg,#ecfdf5,#059669);" onclick="applyCardPreset('#ecfdf5','#059669','#064e3b')"></button>
+              <button type="button" class="swatch-btn" title="Royal Sky" style="background: linear-gradient(135deg,#eff6ff,#2563eb);" onclick="applyCardPreset('#eff6ff','#2563eb','#1e3a8a')"></button>
+            </div>
+            <div class="flex items-center" style="gap: 8px; font-size: 11px; font-weight: 700;">
+              <label>BG <input type="color" id="mm-color-bg" onchange="saveCustomCardColors()" value="#ffffff" /></label>
+              <label>Accent <input type="color" id="mm-color-accent" onchange="saveCustomCardColors()" value="#0d9488" /></label>
+              <label>Text <input type="color" id="mm-color-text" onchange="saveCustomCardColors()" value="#0f172a" /></label>
+            </div>
+          </div>
+        </div>
+
+        <div id="mm-cards-container" class="member-cards-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: ADD / EDIT MEMBERSHIP CARD                                     -->
+  <!-- ===================================================================== -->
+  <div id="mm-form-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="mm-form-title" style="font-size: 15px; font-weight: 800;">Add Membership Card</h2>
+        <button type="button" onclick="closeModal('mm-form-modal')" style="color: var(--slate-400); font-size: 20px;">&times;</button>
+      </div>
+      <form onsubmit="handleSaveMembershipCard(event)" class="modal-body">
+        <input type="hidden" id="mm-card-id" />
+        <div>
+          <label class="field-label">Full Name *</label>
+          <input type="text" id="mm-full-name" required placeholder="e.g., Juan Dela Cruz" class="input-field" />
+        </div>
+        <div>
+          <label class="field-label">Address</label>
+          <input type="text" id="mm-address" placeholder="e.g., Makati City, Metro Manila" class="input-field" />
+        </div>
+        <div class="grid-2" style="gap: 10px;">
+          <div>
+            <label class="field-label">Birthdate</label>
+            <input type="date" id="mm-birthdate" onchange="autoCalcMembershipAge()" class="input-field" />
+          </div>
+          <div>
+            <label class="field-label">Age</label>
+            <input type="number" id="mm-age" min="1" max="120" placeholder="Auto from birthdate" class="input-field font-mono" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label">When They Became a Member</label>
+          <input type="date" id="mm-joined-date" class="input-field" />
+        </div>
+        <div class="grid-2" style="gap: 10px;">
+          <div>
+            <label class="field-label">Amount Paid (₱)</label>
+            <input type="number" id="mm-amount-paid" min="0" step="0.01" value="0" class="input-field font-mono" />
+          </div>
+          <div>
+            <label class="field-label">Unsettled Fee (₱)</label>
+            <input type="number" id="mm-unsettled-fee" min="0" step="0.01" value="0" class="input-field font-mono" />
+          </div>
+        </div>
+        <div class="flex justify-end" style="gap: 8px; padding-top: 6px; border-top: 1px solid var(--slate-100);">
+          <button type="button" onclick="closeModal('mm-form-modal')" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-teal">Save Card</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: MY PROFILE (PERSONAL PHOTO & DETAILS)                          -->
+  <!-- ===================================================================== -->
+  <div id="my-profile-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 style="font-size: 15px; font-weight: 800;"><span class="interactive-icon">👤</span> My Paddler Profile</h2>
+        <button type="button" onclick="closeModal('my-profile-modal')" style="color: var(--slate-400); font-size: 20px;">&times;</button>
+      </div>
+      <form onsubmit="handleSaveMyProfile(event)" class="modal-body">
+        <div class="flex items-center" style="gap: 16px;">
+          <div id="profile-preview-avatar"></div>
+          <div class="flex flex-col" style="gap: 6px;">
+            <label class="btn" style="background: var(--purple-50); color: var(--purple-700); border: 1px solid #e9d5ff; cursor: pointer;">
+              <span class="interactive-icon">📷</span> Upload Personal Photo
+              <input type="file" id="profile-photo-input" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(event)" />
+            </label>
+            <button type="button" onclick="removeMyProfilePhoto()" style="font-size: 11px; color: var(--rose-600); text-align: left; font-weight: 600;">Remove Photo</button>
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Display Name</label>
+          <input type="text" id="profile-name-input" required class="input-field" />
+        </div>
+        <div>
+          <label class="field-label">Preferred Paddling Side</label>
+          <select id="profile-side-input" class="select-field">
+            <option value="Left">Left Side</option>
+            <option value="Right">Right Side</option>
+            <option value="Drummer">Drummer</option>
+            <option value="Steerer">Steerer</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Bio / Paddler Motto</label>
+          <textarea id="profile-bio-input" rows="3" placeholder="Tell your teammates a bit about yourself..." class="textarea-field"></textarea>
+        </div>
+        <div class="flex justify-end" style="gap: 8px; padding-top: 6px; border-top: 1px solid var(--slate-100);">
+          <button type="button" onclick="closeModal('my-profile-modal')" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-teal">Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: VIEW TEAMMATE PROFILE                                          -->
+  <!-- ===================================================================== -->
+  <div id="view-profile-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 380px;">
+      <div class="modal-header">
+        <h2 style="font-size: 15px; font-weight: 800;">Paddler Profile</h2>
+        <button type="button" onclick="closeModal('view-profile-modal')" style="color: var(--slate-400); font-size: 20px;">&times;</button>
+      </div>
+      <div class="modal-body text-center" id="view-profile-content"></div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="toast-popup toast-hidden">
     <span id="toast-icon">✅</span>
@@ -1448,7 +1681,7 @@
         } catch (err) {}
         updateCloudBadges();
         if (cloudDbUrl) {
-          pushCloudState();
+          // Pull FIRST on load so fresh devices never overwrite cloud check-ins
           startCloudPolling();
         }
       }
@@ -1528,8 +1761,69 @@
         }).catch(function () {});
       }
 
+      var isCloudSyncing = false;
+      var pendingPhotoDataUrl = '';
+
+      function mergeAttendanceCell(localVal, remoteVal) {
+        if (!localVal) return remoteVal;
+        if (!remoteVal) return localVal;
+        var lObj = typeof localVal === 'string' ? { status: localVal, time: '', updatedAt: 0 } : localVal;
+        var rObj = typeof remoteVal === 'string' ? { status: remoteVal, time: '', updatedAt: 0 } : remoteVal;
+        return (rObj.updatedAt || 0) >= (lObj.updatedAt || 0) ? rObj : lObj;
+      }
+
+      function deepMergeSheets(localSheets, remoteSheets) {
+        var map = {};
+        (localSheets || []).forEach(function (s) { map[s.id] = JSON.parse(JSON.stringify(s)); });
+        (remoteSheets || []).forEach(function (rs) {
+          if (!map[rs.id]) {
+            map[rs.id] = JSON.parse(JSON.stringify(rs));
+            return;
+          }
+          var ls = map[rs.id];
+          var dateMap = {};
+          (ls.dates || []).forEach(function (d) { dateMap[d.iso] = d; });
+          (rs.dates || []).forEach(function (d) { dateMap[d.iso] = d; });
+          ls.dates = Object.keys(dateMap).map(function (k) { return dateMap[k]; }).sort(function (a, b) {
+            return a.iso.localeCompare(b.iso);
+          });
+          var padMap = {};
+          (ls.paddlers || []).forEach(function (p) { padMap[p.id] = p; });
+          (rs.paddlers || []).forEach(function (p) { if (!padMap[p.id]) padMap[p.id] = p; });
+          ls.paddlers = Object.keys(padMap).map(function (k) { return padMap[k]; });
+          if (!ls.attendance) ls.attendance = {};
+          Object.keys(rs.attendance || {}).forEach(function (pid) {
+            if (!ls.attendance[pid]) ls.attendance[pid] = {};
+            Object.keys(rs.attendance[pid] || {}).forEach(function (iso) {
+              ls.attendance[pid][iso] = mergeAttendanceCell(ls.attendance[pid][iso], rs.attendance[pid][iso]);
+            });
+          });
+          ls.updatedAt = Math.max(ls.updatedAt || 0, rs.updatedAt || 0);
+        });
+        return Object.keys(map).map(function (k) { return map[k]; });
+      }
+
+      function deepMergeTeam(localTeam, remoteTeam) {
+        if (!localTeam) return remoteTeam;
+        if (!remoteTeam) return localTeam;
+        var merged = JSON.parse(JSON.stringify(localTeam));
+        merged.members = Object.assign({}, localTeam.members || {}, remoteTeam.members || {});
+        var cardMap = {};
+        (localTeam.membershipCards || []).forEach(function (c) { cardMap[c.id] = c; });
+        (remoteTeam.membershipCards || []).forEach(function (c) {
+          if (!cardMap[c.id] || (c.updatedAt || 0) >= (cardMap[c.id].updatedAt || 0)) cardMap[c.id] = c;
+        });
+        merged.membershipCards = Object.keys(cardMap).map(function (k) { return cardMap[k]; });
+        if (remoteTeam.cardTheme && (remoteTeam.cardTheme.updatedAt || 0) >= ((localTeam.cardTheme && localTeam.cardTheme.updatedAt) || 0)) {
+          merged.cardTheme = remoteTeam.cardTheme;
+        }
+        merged.sheets = deepMergeSheets(localTeam.sheets || [], remoteTeam.sheets || []);
+        merged.updatedAt = Math.max(localTeam.updatedAt || 0, remoteTeam.updatedAt || 0);
+        return merged;
+      }
+
       function pullCloudState() {
-        if (!cloudDbUrl || typeof window.fetch !== 'function') return;
+        if (!cloudDbUrl || typeof window.fetch !== 'function' || isCloudSyncing) return;
         window.fetch(cloudDbUrl + '/paddlers_attendance_v1.json')
           .then(function (res) { return res.ok ? res.json() : null; })
           .then(function (remote) {
@@ -1537,22 +1831,21 @@
             var store = getStore();
             var mergedUsers = Object.assign({}, store.users || {}, remote.users || {});
             var remoteTeams = Array.isArray(remote.teams) ? remote.teams : [];
-            if (remoteTeams.length > 0 || Object.keys(mergedUsers).length > Object.keys(store.users || {}).length) {
-              var mergedTeamsMap = {};
-              (store.teams || []).forEach(function (t) { mergedTeamsMap[t.id] = t; });
-              remoteTeams.forEach(function (t) { mergedTeamsMap[t.id] = t; });
-              var mergedTeamsList = Object.keys(mergedTeamsMap).map(function (k) { return mergedTeamsMap[k]; });
-
-              var changed = JSON.stringify(mergedTeamsList) !== JSON.stringify(store.teams || []);
-              store.users = mergedUsers;
-              store.teams = mergedTeamsList;
-              saveStore(store);
-              allTeams = mergedTeamsList;
-
-              if (changed) {
-                renderLobbyTeams();
-                if (activeTeamId) updateWorkspaceUI();
-              }
+            var teamMap = {};
+            (store.teams || []).forEach(function (t) { teamMap[t.id] = t; });
+            remoteTeams.forEach(function (rt) {
+              teamMap[rt.id] = teamMap[rt.id] ? deepMergeTeam(teamMap[rt.id], rt) : rt;
+            });
+            var mergedTeamsList = Object.keys(teamMap).map(function (k) { return teamMap[k]; });
+            var changed = JSON.stringify(mergedTeamsList) !== JSON.stringify(store.teams || []);
+            store.users = mergedUsers;
+            store.teams = mergedTeamsList;
+            saveStore(store);
+            allTeams = mergedTeamsList;
+            if (currentUser && mergedUsers[currentUser.uid]) currentUser = mergedUsers[currentUser.uid];
+            if (changed) {
+              renderLobbyTeams();
+              if (activeTeamId) updateWorkspaceUI();
             }
           })
           .catch(function () {});
@@ -1998,8 +2291,11 @@
         if (!sheet.attendance[paddlerRow.id]) sheet.attendance[paddlerRow.id] = {};
         sheet.attendance[paddlerRow.id][targetIso] = {
           status: statusCode,
-          time: formattedTime
+          time: formattedTime,
+          updatedAt: Date.now()
         };
+        sheet.updatedAt = Date.now();
+        team.updatedAt = Date.now();
 
         persistTeam(team);
 
@@ -2692,6 +2988,10 @@
         document.getElementById('btn-add-paddler').style.display = gridEditable ? 'inline-flex' : 'none';
         document.getElementById('btn-boat-lineup').style.display = sheet ? 'inline-flex' : 'none';
         document.getElementById('btn-toggle-lock').style.display = (sheet && admin) ? 'inline-flex' : 'none';
+        var mmHdr = document.getElementById('btn-membership-header');
+        var mmBar = document.getElementById('btn-membership-toolbar');
+        if (mmHdr) mmHdr.classList.toggle('hidden', !creator);
+        if (mmBar) mmBar.classList.toggle('hidden', !creator);
 
         var banner = document.getElementById('permission-banner');
         if (!sheet) {
@@ -2997,8 +3297,9 @@
               if (!sheet.attendance) sheet.attendance = {};
               if (!sheet.attendance[paddler.id]) sheet.attendance[paddler.id] = {};
               sheet.attendance[paddler.id][d.iso] = nextStatus
-                ? { status: nextStatus, time: (nextStatus === 'P' || nextStatus === 'L') ? rec.time : '' }
-                : '';
+                ? { status: nextStatus, time: (nextStatus === 'P' || nextStatus === 'L') ? rec.time : '', updatedAt: Date.now() }
+                : { status: '', time: '', updatedAt: Date.now() };
+              sheet.updatedAt = Date.now();
 
               persistTeam(getActiveTeam());
             };
@@ -3372,6 +3673,280 @@
         toastTimer = setTimeout(function () {
           toast.classList.add('toast-hidden');
         }, 3200);
+      };
+
+
+      // =====================================================================
+      // MEMBERSHIP MONITORING (CREATOR ONLY + CUSTOMIZABLE CARDS)
+      // =====================================================================
+      function getCardTheme(team) {
+        return (team && team.cardTheme) || { bg: '#ffffff', accent: '#0d9488', text: '#0f172a', updatedAt: 0 };
+      }
+
+      window.openMembershipModal = function () {
+        var team = getActiveTeam();
+        if (!team || !isTeamCreator(team)) {
+          showToast('Only the Team Creator can view Membership Monitoring.', '🔒');
+          return;
+        }
+        var theme = getCardTheme(team);
+        document.getElementById('mm-color-bg').value = theme.bg;
+        document.getElementById('mm-color-accent').value = theme.accent;
+        document.getElementById('mm-color-text').value = theme.text;
+        renderMembershipCards();
+        openModal('membership-modal');
+      };
+
+      window.toggleMembershipStylePanel = function () {
+        document.getElementById('mm-style-panel').classList.toggle('hidden');
+      };
+
+      window.applyCardPreset = function (bg, accent, text) {
+        document.getElementById('mm-color-bg').value = bg;
+        document.getElementById('mm-color-accent').value = accent;
+        document.getElementById('mm-color-text').value = text;
+        saveCustomCardColors();
+      };
+
+      window.saveCustomCardColors = function () {
+        var team = getActiveTeam();
+        if (!team || !isTeamCreator(team)) return;
+        team.cardTheme = {
+          bg: document.getElementById('mm-color-bg').value,
+          accent: document.getElementById('mm-color-accent').value,
+          text: document.getElementById('mm-color-text').value,
+          updatedAt: Date.now()
+        };
+        team.updatedAt = Date.now();
+        persistTeam(team);
+        renderMembershipCards();
+      };
+
+      function renderMembershipCards() {
+        var team = getActiveTeam();
+        if (!team) return;
+        var cards = team.membershipCards || [];
+        var theme = getCardTheme(team);
+        var container = document.getElementById('mm-cards-container');
+        container.innerHTML = '';
+        var totalPaid = 0, totalUnsettled = 0;
+        cards.forEach(function (c) {
+          totalPaid += parseFloat(c.amountPaid) || 0;
+          totalUnsettled += parseFloat(c.unsettledFee) || 0;
+        });
+        document.getElementById('mm-total-count').textContent = cards.length;
+        document.getElementById('mm-total-paid').textContent = '₱' + totalPaid.toLocaleString();
+        document.getElementById('mm-total-unsettled').textContent = '₱' + totalUnsettled.toLocaleString();
+
+        if (cards.length === 0) {
+          container.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:36px 16px;border:1px dashed var(--slate-300);border-radius:16px;color:var(--slate-400);font-size:13px;">No membership cards yet. Click <strong>Add Member Card</strong> to create one.</div>';
+          return;
+        }
+        cards.forEach(function (c) {
+          var card = document.createElement('div');
+          card.className = 'membership-card';
+          card.style.setProperty('--mc-bg', theme.bg);
+          card.style.setProperty('--mc-accent', theme.accent);
+          card.style.setProperty('--mc-text', theme.text);
+          var unsettled = parseFloat(c.unsettledFee) || 0;
+          var paid = parseFloat(c.amountPaid) || 0;
+          card.innerHTML =
+            '<div class="membership-card-header">' +
+              '<div class="min-w-0">' +
+                '<div style="font-size:15px;font-weight:800;">' + escapeHtml(c.fullName) + '</div>' +
+                '<div style="font-size:11px;opacity:0.75;">Member Since: ' + escapeHtml(c.joinedDate || '—') + '</div>' +
+              '</div>' +
+              '<div class="flex shrink-0" style="gap:4px;">' +
+                '<button type="button" title="Edit card" onclick="openMembershipFormModal('' + c.id + '')" style="padding:4px 7px;border-radius:8px;background:rgba(148,163,184,0.2);color:inherit;">✏️</button>' +
+                '<button type="button" title="Delete card" onclick="deleteMembershipCard('' + c.id + '')" style="padding:4px 7px;border-radius:8px;background:rgba(225,29,72,0.18);color:#fb7185;">🗑</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="membership-row"><span class="membership-label">Address</span><span class="membership-val">' + escapeHtml(c.address || '—') + '</span></div>' +
+            '<div class="membership-row"><span class="membership-label">Age</span><span class="membership-val">' + escapeHtml(c.age || '—') + '</span></div>' +
+            '<div class="membership-row"><span class="membership-label">Birthdate</span><span class="membership-val">' + escapeHtml(c.birthdate || '—') + '</span></div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.35);">' +
+              '<div style="background:rgba(16,185,129,0.15);border-radius:10px;padding:7px 9px;">' +
+                '<div style="font-size:10px;opacity:0.8;font-weight:700;">PAID</div>' +
+                '<div class="font-mono" style="font-size:14px;font-weight:800;color:#10b981;">₱' + paid.toLocaleString() + '</div>' +
+              '</div>' +
+              '<div style="background:' + (unsettled > 0 ? 'rgba(225,29,72,0.15)' : 'rgba(148,163,184,0.15)') + ';border-radius:10px;padding:7px 9px;">' +
+                '<div style="font-size:10px;opacity:0.8;font-weight:700;">UNSETTLED</div>' +
+                '<div class="font-mono" style="font-size:14px;font-weight:800;color:' + (unsettled > 0 ? '#f43f5e' : 'inherit') + ';">₱' + unsettled.toLocaleString() + '</div>' +
+              '</div>' +
+            '</div>';
+          container.appendChild(card);
+        });
+      }
+
+      window.openMembershipFormModal = function (cardId) {
+        var team = getActiveTeam();
+        if (!team || !isTeamCreator(team)) return;
+        var card = cardId ? (team.membershipCards || []).find(function (c) { return c.id === cardId; }) : null;
+        document.getElementById('mm-form-title').textContent = card ? 'Edit Membership Card' : 'Add Membership Card';
+        document.getElementById('mm-card-id').value = card ? card.id : '';
+        document.getElementById('mm-full-name').value = card ? card.fullName : '';
+        document.getElementById('mm-address').value = card ? (card.address || '') : '';
+        document.getElementById('mm-birthdate').value = card ? (card.birthdate || '') : '';
+        document.getElementById('mm-age').value = card ? (card.age || '') : '';
+        document.getElementById('mm-joined-date').value = card ? (card.joinedDate || '') : new Date().toISOString().slice(0, 10);
+        document.getElementById('mm-amount-paid').value = card ? (card.amountPaid || 0) : 0;
+        document.getElementById('mm-unsettled-fee').value = card ? (card.unsettledFee || 0) : 0;
+        openModal('mm-form-modal');
+      };
+
+      window.autoCalcMembershipAge = function () {
+        var bd = document.getElementById('mm-birthdate').value;
+        if (!bd) return;
+        var parts = bd.split('-').map(Number);
+        var dob = new Date(parts[0], parts[1] - 1, parts[2]);
+        var today = new Date();
+        var age = today.getFullYear() - dob.getFullYear();
+        var m = today.getMonth() - dob.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+        if (age >= 0) document.getElementById('mm-age').value = age;
+      };
+
+      window.handleSaveMembershipCard = function (e) {
+        e.preventDefault();
+        var team = getActiveTeam();
+        if (!team || !isTeamCreator(team)) return;
+        if (!team.membershipCards) team.membershipCards = [];
+        var id = document.getElementById('mm-card-id').value || ('mc-' + Date.now());
+        var payload = {
+          id: id,
+          fullName: document.getElementById('mm-full-name').value.trim(),
+          address: document.getElementById('mm-address').value.trim(),
+          birthdate: document.getElementById('mm-birthdate').value,
+          age: document.getElementById('mm-age').value,
+          joinedDate: document.getElementById('mm-joined-date').value,
+          amountPaid: parseFloat(document.getElementById('mm-amount-paid').value) || 0,
+          unsettledFee: parseFloat(document.getElementById('mm-unsettled-fee').value) || 0,
+          updatedAt: Date.now()
+        };
+        var idx = team.membershipCards.findIndex(function (c) { return c.id === id; });
+        if (idx >= 0) team.membershipCards[idx] = payload;
+        else team.membershipCards.push(payload);
+        team.updatedAt = Date.now();
+        persistTeam(team);
+        renderMembershipCards();
+        closeModal('mm-form-modal');
+        showToast('Membership card saved!', '💳');
+      };
+
+      window.deleteMembershipCard = function (cardId) {
+        var team = getActiveTeam();
+        if (!team || !isTeamCreator(team)) return;
+        team.membershipCards = (team.membershipCards || []).filter(function (c) { return c.id !== cardId; });
+        team.updatedAt = Date.now();
+        persistTeam(team);
+        renderMembershipCards();
+        showToast('Membership card removed', '🗑️');
+      };
+
+      // =====================================================================
+      // PADDLER PROFILES (PERSONAL PHOTO + VIEW TEAMMATES)
+      // =====================================================================
+      function renderAvatarHTML(userObj, sizeClass) {
+        var name = (userObj && userObj.name) || 'P';
+        var initial = name.charAt(0).toUpperCase();
+        var cls = 'avatar-circle' + (sizeClass ? ' ' + sizeClass : '');
+        if (userObj && userObj.photoUrl) {
+          return '<img class="' + cls + '" src="' + userObj.photoUrl + '" alt="' + escapeHtml(name) + '" />';
+        }
+        return '<div class="' + cls + '">' + escapeHtml(initial) + '</div>';
+      }
+
+      window.openMyProfileModal = function () {
+        if (!currentUser) return;
+        pendingPhotoDataUrl = currentUser.photoUrl || '';
+        document.getElementById('profile-name-input').value = currentUser.name || '';
+        document.getElementById('profile-side-input').value = currentUser.side || 'Left';
+        document.getElementById('profile-bio-input').value = currentUser.bio || '';
+        document.getElementById('profile-preview-avatar').innerHTML = renderAvatarHTML(
+          { name: currentUser.name, photoUrl: pendingPhotoDataUrl }, 'lg'
+        );
+        openModal('my-profile-modal');
+      };
+
+      window.handleProfilePhotoUpload = function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            var canvas = document.createElement('canvas');
+            var maxDim = 220, w = img.width, h = img.height;
+            if (w > h) { if (w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; } }
+            else { if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; } }
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            pendingPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+            document.getElementById('profile-preview-avatar').innerHTML = renderAvatarHTML(
+              { name: document.getElementById('profile-name-input').value || currentUser.name, photoUrl: pendingPhotoDataUrl }, 'lg'
+            );
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      window.removeMyProfilePhoto = function () {
+        pendingPhotoDataUrl = '';
+        document.getElementById('profile-preview-avatar').innerHTML = renderAvatarHTML(
+          { name: document.getElementById('profile-name-input').value || currentUser.name, photoUrl: '' }, 'lg'
+        );
+      };
+
+      window.handleSaveMyProfile = function (e) {
+        e.preventDefault();
+        if (!currentUser) return;
+        currentUser.name = document.getElementById('profile-name-input').value.trim() || currentUser.name;
+        currentUser.side = document.getElementById('profile-side-input').value;
+        currentUser.bio = document.getElementById('profile-bio-input').value.trim();
+        currentUser.photoUrl = pendingPhotoDataUrl;
+        var store = getStore();
+        if (!store.users) store.users = {};
+        store.users[currentUser.uid] = currentUser;
+        (store.teams || []).forEach(function (t) {
+          if (t.members && t.members[currentUser.uid]) {
+            t.members[currentUser.uid].name = currentUser.name;
+            t.members[currentUser.uid].side = currentUser.side;
+            t.members[currentUser.uid].bio = currentUser.bio;
+            t.members[currentUser.uid].photoUrl = currentUser.photoUrl;
+            t.updatedAt = Date.now();
+          }
+        });
+        saveStore(store);
+        allTeams = store.teams;
+        pushCloudState();
+        closeModal('my-profile-modal');
+        showToast('Profile saved!', '✅');
+      };
+
+      window.openViewProfile = function (uid) {
+        var store = getStore();
+        var team = getActiveTeam();
+        var user = (team && team.members && team.members[uid]) || (store.users && store.users[uid]);
+        if (!user) return;
+        var roleLabel = (team && team.creatorId === uid) ? '👑 Team Creator'
+          : user.role === 'captain' ? '🧭 Captain'
+          : user.role === 'vice_captain' ? '⭐ Vice Captain'
+          : '🚣 Paddler';
+        document.getElementById('view-profile-content').innerHTML =
+          '<div style="display:flex;flex-direction:column;align-items:center;gap:10px;">' +
+            renderAvatarHTML(user, 'lg') +
+            '<div>' +
+              '<div style="font-size:17px;font-weight:800;color:var(--slate-900);">' + escapeHtml(user.name) + '</div>' +
+              '<div class="font-mono" style="font-size:12px;color:var(--teal-600);font-weight:700;">ID: #' + escapeHtml(user.uniqueId || '00000') + '</div>' +
+            '</div>' +
+            '<div class="flex" style="gap:6px;flex-wrap:wrap;justify-content:center;">' +
+              '<span class="pill-badge" style="background:var(--slate-100);color:var(--slate-700);">' + roleLabel + '</span>' +
+              '<span class="pill-badge" style="background:var(--teal-50);color:var(--teal-600);">Side: ' + escapeHtml(user.side || 'Left') + '</span>' +
+            '</div>' +
+            (user.bio ? '<p style="font-size:12px;color:var(--slate-600);background:var(--slate-50);padding:10px 14px;border-radius:12px;width:100%;">' + escapeHtml(user.bio) + '</p>' : '<p style="font-size:12px;color:var(--slate-400);">No bio added yet.</p>') +
+          '</div>';
+        openModal('view-profile-modal');
       };
 
       // Bootstrap store, cloud sync, session, and ?checkin=TEAMCODE URL parameter
